@@ -6,27 +6,23 @@
 
 -- MAGIC %md
 -- MAGIC # OMOP Vocabulary Setup
--- MAGIC Construct vocabulary tables, based on tables downloaded from [Athena](https://athena.ohdsi.org/search-terms/start) website and available here on `s3://hls-eng-data-public/data/rwe/omop-vocabs/`
--- MAGIC If you like to download a different dataset, downoad the vocabularies from [Athena](https://athena.ohdsi.org/search-terms/start) and
--- MAGIC use [databricks dbfs api](https://docs.databricks.com/dev-tools/api/latest/dbfs.html#dbfs-api) utilities to upload downloaded vocabularies to `dbfs` under your `vocab_path`.
+-- MAGIC Load the OMOP standardized vocabulary tables from CSV files in the landing volume (`<landing volume>/vocab/`). `01-download-data` copies the accelerator's sample extract (downloaded from [Athena](https://athena.ohdsi.org/search-terms/start), Dec 2021) there.
+-- MAGIC To use a current vocabulary, download a bundle from [Athena](https://athena.ohdsi.org/search-terms/start) and upload the CSV files (gzipped or not, comma-separated with a header row) to the same folder.
 -- MAGIC 
 -- MAGIC <img align="right" width="700"  src="https://drive.google.com/uc?export=view&id=16TU2l7XHjQLugmS_McXegBXKMglD--Fr">
 
 -- COMMAND ----------
 
+-- MAGIC %run ./_config
+
+-- COMMAND ----------
+
 -- DBTITLE 1, config
 -- MAGIC %python
--- MAGIC omop_version="OMOP54"
--- MAGIC project_name='omop-cdm-100K'
--- MAGIC 
--- MAGIC 
--- MAGIC vocab_s3_path = "s3://hls-eng-data-public/data/rwe/omop-vocabs/"
--- MAGIC 
--- MAGIC print(f"Using OMOP version {omop_version}")
--- MAGIC print(f"Using vocabulary tables in {vocab_s3_path}")
--- MAGIC spark.sql(f"USE {omop_version}")
--- MAGIC 
--- MAGIC display(dbutils.fs.ls(vocab_s3_path))
+-- MAGIC spark.sql(f"USE CATALOG {fq(catalog)}")
+-- MAGIC spark.sql(f"USE SCHEMA {fq(cdm_schema)}")
+-- MAGIC print(f"Loading vocabulary files from {vocab_landing_path} into {catalog}.{cdm_schema}")
+-- MAGIC display(dbutils.fs.ls(vocab_landing_path))
 
 -- COMMAND ----------
 
@@ -37,36 +33,73 @@
 
 -- MAGIC %python
 -- MAGIC 
--- MAGIC from pyspark.sql.functions import to_date, col, lit
--- MAGIC spark.sql("set spark.sql.legacy.timeParserPolicy=LEGACY")
--- MAGIC spark.sql("set spark.sql.legacy.parquet.datetimeRebaseModeInWrite=LEGACY")
+-- MAGIC import gzip
+-- MAGIC import os
+-- MAGIC from pyspark.sql import functions as F
+-- MAGIC from pyspark.sql import types as T
+-- MAGIC
+-- MAGIC # Vocabulary files are read as strings, then cast with try_* functions so one malformed row cannot fail
+-- MAGIC # the load (serverless runs ANSI SQL). Rows that still cannot be parsed are written to
+-- MAGIC # <dq_schema>.vocab_load_rejects and counted, instead of being silently turned into NULLs.
+-- MAGIC #  - Comma-separated extracts (like the accelerator sample) can contain unescaped quotes in concept names
+-- MAGIC #    (for example 0.5'"X396'"), so they are parsed with unescapedQuoteHandling=STOP_AT_CLOSING_QUOTE.
+-- MAGIC #  - Athena bundles are tab-separated, unquoted and use yyyyMMdd dates; both formats are detected automatically.
 -- MAGIC
 -- MAGIC tablelist = ["CONCEPT","VOCABULARY","CONCEPT_ANCESTOR","CONCEPT_RELATIONSHIP","RELATIONSHIP","CONCEPT_SYNONYM","DOMAIN","CONCEPT_CLASS","DRUG_STRENGTH"]
--- MAGIC for table in tablelist:
--- MAGIC   df = spark.read.csv(f'{vocab_s3_path}/{table}.csv.gz', inferSchema=True, header=True, dateFormat="yyyy-MM-dd")
--- MAGIC   if table in ["CONCEPT","CONCEPT_RELATIONSHIP","DRUG_STRENGTH"] :
--- MAGIC     df = df.withColumn('valid_start_date', to_date(df.valid_start_date,'yyyy-MM-dd')).withColumn('valid_end_date', to_date(df.valid_end_date,'yyyy-MM-dd'))
+-- MAGIC rejects_table = fq(catalog, dq_schema, "vocab_load_rejects")
+-- MAGIC spark.sql(f"DROP TABLE IF EXISTS {rejects_table}")
+-- MAGIC load_stats = []
 -- MAGIC
--- MAGIC   # Keep the table definitions from 2-omop54-cdm-setup (v5.4 types plus OHDSI table/column comments).
--- MAGIC   # Align the CSV to the target schema by column name, then overwrite the data only.
--- MAGIC   target_schema = spark.table(f"{omop_version}.{table}").schema
--- MAGIC   src_cols = {c.lower(): c for c in df.columns}
--- MAGIC   df = df.select([
--- MAGIC     (col(src_cols[f.name.lower()]) if f.name.lower() in src_cols else lit(None)).cast(f.dataType).alias(f.name)
--- MAGIC     for f in target_schema
--- MAGIC   ])
--- MAGIC   df.write.insertInto(f"{omop_version}.{table}", overwrite=True)
+-- MAGIC def typed(name, dtype):
+-- MAGIC     c = f"`{name}`"
+-- MAGIC     if isinstance(dtype, T.DateType):
+-- MAGIC         return F.expr(f"coalesce(try_to_date({c}, 'yyyy-MM-dd'), try_to_date({c}, 'yyyyMMdd'))")
+-- MAGIC     if isinstance(dtype, T.StringType):
+-- MAGIC         return F.col(name)
+-- MAGIC     return F.expr(f"try_cast({c} AS {dtype.simpleString()})")
+-- MAGIC
+-- MAGIC for table in tablelist:
+-- MAGIC     src = next((f"{vocab_landing_path}/{table}{ext}" for ext in (".csv.gz", ".csv") if os.path.exists(f"{vocab_landing_path}/{table}{ext}")), None)
+-- MAGIC     assert src, f"{table}.csv(.gz) not found in {vocab_landing_path}"
+-- MAGIC     with (gzip.open if src.endswith(".gz") else open)(src, "rt", encoding="utf-8", errors="replace") as fh:
+-- MAGIC         sep = "\t" if "\t" in fh.readline() else ","
+-- MAGIC     reader = spark.read.option("header", True).option("sep", sep).option("inferSchema", False)
+-- MAGIC     reader = reader.option("quote", "\u0000") if sep == "\t" else reader.option("unescapedQuoteHandling", "STOP_AT_CLOSING_QUOTE")
+-- MAGIC     raw = reader.csv(src)
+-- MAGIC
+-- MAGIC     target = spark.table(table).schema
+-- MAGIC     src_cols = {c.lower(): c for c in raw.columns}
+-- MAGIC     as_str = raw.select([
+-- MAGIC         (F.nullif(F.trim(F.col(f"`{src_cols[f.name.lower()]}`")), F.lit("")) if f.name.lower() in src_cols else F.lit(None).cast("string")).alias(f.name)
+-- MAGIC         for f in target
+-- MAGIC     ])
+-- MAGIC     bad = F.lit(False)
+-- MAGIC     for f in target:
+-- MAGIC         if not isinstance(f.dataType, T.StringType):
+-- MAGIC             bad = bad | (F.col(f.name).isNotNull() & typed(f.name, f.dataType).isNull())
+-- MAGIC         if not f.nullable:
+-- MAGIC             bad = bad | F.col(f.name).isNull()
+-- MAGIC     stage = fq(catalog, dq_schema, f"_vocab_stage_{table.lower()}")
+-- MAGIC     (as_str.withColumn("_bad", bad).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(stage))
+-- MAGIC
+-- MAGIC     staged = spark.table(stage)
+-- MAGIC     good = staged.where(~F.col("_bad")).select([typed(f.name, f.dataType).cast(f.dataType).alias(f.name) for f in target])
+-- MAGIC     good.write.insertInto(fq(catalog, cdm_schema, table.lower()), overwrite=True)
+-- MAGIC     rejected = staged.where(F.col("_bad"))
+-- MAGIC     n_rejected = rejected.count()
+-- MAGIC     if n_rejected:
+-- MAGIC         (rejected.select(F.lit(table).alias("table_name"), F.to_json(F.struct(*[c for c in staged.columns if c != "_bad"])).alias("raw_row"), F.current_timestamp().alias("rejected_at"))
+-- MAGIC          .write.mode("append").saveAsTable(rejects_table))
+-- MAGIC     n_loaded = spark.table(fq(catalog, cdm_schema, table.lower())).count()
+-- MAGIC     spark.sql(f"DROP TABLE IF EXISTS {stage}")
+-- MAGIC     load_stats.append((table, n_loaded, n_rejected))
+-- MAGIC     print(f"{table:22s} loaded={n_loaded:>12,}  rejected={n_rejected:,}  ({'tab' if sep == chr(9) else 'comma'}-separated)")
 
 -- COMMAND ----------
 
 -- DBTITLE 1,display tables and counts of records
 -- MAGIC %python
--- MAGIC tablecount = "SELECT '-' AS table, 0 as recs"
--- MAGIC for table in tablelist:
--- MAGIC   tablecount += " UNION SELECT '"+table+"', COUNT(1) FROM "+omop_version+"."+table
--- MAGIC tablecount += " ORDER BY 2 DESC"
--- MAGIC 
--- MAGIC display(spark.sql(tablecount))
+-- MAGIC display(spark.createDataFrame(load_stats, "table string, loaded_rows long, rejected_rows long"))
 
 -- COMMAND ----------
 
@@ -82,7 +115,7 @@
 
 DROP TABLE IF EXISTS source_to_standard_vocab_map;
 
-CREATE TABLE source_to_standard_vocab_map AS WITH CTE_VOCAB_MAP AS (
+CREATE OR REPLACE TABLE source_to_standard_vocab_map AS WITH CTE_VOCAB_MAP AS (
   SELECT
     c.concept_code AS SOURCE_CODE,
     c.concept_id AS SOURCE_CONCEPT_ID,
@@ -149,7 +182,7 @@ SELECT * FROM source_to_standard_vocab_map LIMIT 100
 
 DROP TABLE IF EXISTS source_to_source_vocab_map
 ;
-CREATE TABLE source_to_source_vocab_map AS WITH CTE_VOCAB_MAP AS (
+CREATE OR REPLACE TABLE source_to_source_vocab_map AS WITH CTE_VOCAB_MAP AS (
   SELECT
     c.concept_code AS SOURCE_CODE,
     c.concept_id AS SOURCE_CONCEPT_ID,
