@@ -62,8 +62,8 @@ The same mechanisms apply to each new vendor feed (claims, EHR or registry):
 | CDM tables and helper tables with comments | 44 (39 CDM + 5 labelled ETL helpers) |
 | CDM columns with comments | 440 |
 | Primary and foreign keys | 27 + 176 |
-| Column tags / table tags in the CDM schema | 311 / 175 (first run, before tag keys were namespaced) |
-| Bronze column comments with OMOP mapping lineage | 69 (after per-table statement grouping) |
+| Column tags / table tags in the CDM schema | 311 / 175 (namespaced `omop_*` keys) |
+| Bronze column comments with OMOP mapping lineage / PHI-risk tags | 69 / 15 |
 | Data dictionary rows | 432 |
 | Unmapped source codes in the worklist | 52 (conditions 3, observations 32, medications 9, immunizations 2, procedures 4) |
 | Metric views | 3 |
