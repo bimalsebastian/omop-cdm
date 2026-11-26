@@ -33,16 +33,22 @@ The lakehouse paradigm, addresses such complexities: It is an architecture that 
 
 In this solution accelerator, we provide a few examples to show how the lakehouse paradigm can be leveraged to support OMOP CDM.
 
-  1. `README`: This notebook
-  2. `RUNME`: Automating the end-to-end workflow 
-  3. `0-config`: configuration and setup
-  3. `1-data-ingest`: To ingest synthetic records in csv format from cloud to delta bronze layer and create a synthea database
-  4. `2-omop54-cdm-setup`: Definitions of the OMOP CDM v5.4 common data model for Delta (DDL), generated from the OHDSI specification with table and column comments
-  5. `3-omop_vocab_setup`: create OMOP [vocabulary tables](https://www.ohdsi.org/analytic-tools/athena-standardized-vocabularies/)
-  6. `4-omop54-etl-synthea`: Example ETL for transforming synthea resources into OMOP CDM v5.4
-  7. `5-analysis/CHF-cohort-building`: Example notebook to create a cohort of patients with Chronic Heart Failure and look at emergency room visit trends by gender and age
-  8. `5-analysis/drug-analysis`: Examples for analysis of drug prescription trends
-  9. `5-analysis/sample-omop_queries`: Sample SQL queries from OHDSI
+| Notebook | Job task | What it does |
+|---|---|---|
+| `_config` | (included by every notebook) | Job parameters as widgets: catalog and schemas, landing volume |
+| `00-setup` | `setup` | Creates the bronze, data quality and metadata schemas and the landing volume |
+| `01-download-data` | `download_data` | Copies the public Synthea extract (~90K patients) and the sample OMOP vocabulary into the landing volume |
+| `1-data-ingest` | `ingest_synthea` | Loads Synthea CSVs into UC bronze tables, with an optional consistent patient sample |
+| `2-omop54-cdm-setup` | `cdm_setup` | **Generated** OMOP CDM v5.4 DDL: comments, primary and foreign keys, clustering, OHDSI table properties |
+| `3-omop-vocab-setup` | `vocab_setup` | Loads the vocabulary with tolerant parsing; rows that cannot be parsed go to `vocab_load_rejects` |
+| `4-omop54-etl-synthea` | `etl_synthea_to_omop` | Synthea to OMOP CDM v5.4 ETL (named, v5.4-ordered inserts; v5.4 type concepts) |
+| `8-omop54-data-quality` | `data_quality` | DQX data quality gate with 402 checks generated from the OHDSI spec (DQD categories) |
+| `9-omop54-metadata-context` | `metadata_context` | Writes ETL-contributed metadata and context back to Unity Catalog (see [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md)) |
+| `10-omop54-genie-space` | `genie_space` | Creates or updates a Genie space over the CDM using that context |
+| `5-CHF-cohort-building` | `cohort_chf` | Chronic heart failure cohort and ER visit incidence (Python; was R) |
+| `6-drug-analysis` | `drug_analysis` | Drug usage trends and FP-Growth drug co-occurrence (`pyspark.ml`) |
+| `7-sample-omop-queries` | `sample_queries` | Sample OHDSI SQL queries |
+| `RUNME` | (legacy) | The original classic-cluster job definition. Use the bundle below instead |
 
 ### What's new in OMOP CDM v5.4
 This accelerator now targets **OMOP CDM v5.4** (previously v5.3.1). Compared with v5.3.1, v5.4 adds native support for episode-based analysis such as oncology, links between related records, and a set of new and renamed fields. Source: [OHDSI, Changes v5.3 → v5.4](https://ohdsi.github.io/CommonDataModel/cdm54Changes.html). OHDSI's summary is 3 tables added, 1 removed, 8 fields renamed and 21 fields added.
@@ -84,7 +90,12 @@ OHDSI released CDM v5.5 in August 2026. It builds on v5.4, and `tools/generate_c
 - **Static conformance check.** `python3 tests/check_cdm_conformance.py` checks the DDL against the OHDSI specification, checks every positional ETL insert against the target table, and flags stale v5.3.1 references. It uses only the Python standard library and needs no Spark.
 - **Upgrade notes.** [`UPGRADE_CDM_V54.md`](UPGRADE_CDM_V54.md) lists every change, the type-concept mapping, and the remaining work.
 
-**Status:** the v5.4 schema and ETL pass the static conformance check but have not yet been run end to end on a workspace. `EPISODE` and `EPISODE_EVENT` are created but not yet populated by the Synthea ETL. An oncology episode example is the next planned addition (see `UPGRADE_CDM_V54.md`).
+- **Unity Catalog and serverless.** Everything is a UC managed table in a parameterised `catalog.schema`. Raw files land in a UC Volume. The pipeline runs as a serverless job: no DBFS, no `/tmp` hand-offs, no SparkR, no RDD APIs, and it is ANSI-SQL safe.
+- **Databricks Asset Bundle.** `databricks.yml` defines the whole pipeline as one job with parameters (see *Running the accelerator* below).
+- **DQX data quality gate.** `8-omop54-data-quality` runs DQX checks generated from the OHDSI spec by `tools/generate_dq_checks.py`, in the OHDSI Data Quality Dashboard categories, and writes results history and quarantine tables. Set `fail_on_error=true` to block a release.
+- **ETL-contributed metadata and context.** `9-omop54-metadata-context` writes provenance, live statistics, DQ status, tags (including PHI risk), a data dictionary, mapping coverage, an unmapped source code worklist and metric views back to Unity Catalog. `10-omop54-genie-space` builds a Genie space on top. See [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md).
+
+**Status:** tested end to end on a serverless, Unity Catalog workspace with a 10% patient sample (about 9K patients): all 13 job tasks pass, the DQX gate reports no error-level failures in the clinical tables, and the Genie space answers OMOP questions correctly (for example, type 2 diabetes including all subtypes via `CONCEPT_ANCESTOR`). `EPISODE` and `EPISODE_EVENT` are created but not yet populated by the Synthea ETL; an oncology episode example is the next planned addition (see `UPGRADE_CDM_V54.md`).
 
 ### Dataset
 To simulate health records, we used [Synthea](https://github.com/synthetichealth/synthea) to generate `~90K` synthetic patients, from across the US. You can also access sample raw `csv` files in `/databricks-datasets/ehr/rwe/csv` for 10K patients.
@@ -102,8 +113,20 @@ ___
 |OHDSI/OMOP-Queries|||https://github.com/OHDSI/OMOP-Queries|
 |The Book of OHDSI | Creative Commons Zero v1.0 Universal license.|https://ohdsi.github.io/TheBookOfOhdsi/index.html#license|https://ohdsi.github.io/TheBookOfOhdsi/|
 
-To check changes locally before running them, use `python3 tests/check_cdm_conformance.py`.
+### Running the accelerator
+Requirements: a workspace with Unity Catalog and serverless jobs, an existing catalog where you can create schemas, and the [Databricks CLI](https://docs.databricks.com/dev-tools/cli/).
 
-To run this accelerator, clone this repo into a Databricks workspace. Attach the RUNME notebook to any cluster running a DBR 11.0 or later runtime, and execute the notebook via Run-All. A multi-step-job describing the accelerator pipeline will be created, and the link will be provided. Execute the multi-step-job to see how the pipeline runs.
+```bash
+# deploy the job (once per change)
+databricks bundle deploy -p <profile> --var catalog=<catalog>
+# run it; patient_sample_pct=10 gives a quick ~9K patient test run
+databricks bundle run omop_cdm_pipeline -p <profile> --var catalog=<catalog> --var patient_sample_pct=10
+```
 
-The job configuration is written in the RUNME notebook in json format. The cost associated with running the accelerator is the user's responsibility.
+Parameters (bundle variables and job parameters): `catalog`, `cdm_schema` (`omop54`), `bronze_schema` (`synthea_bronze`), `dq_schema` (`omop54_dq`), `meta_schema` (`omop54_meta`), `landing_volume` (`landing`), `patient_sample_pct` (`100`), `fail_on_error` (`false`), `data_origin` (`synthetic`). The `cdm_schema` is dropped and recreated on each run.
+
+**Vocabulary.** The bundled sample vocabulary is a December 2021 Athena extract. It predates the v5.4 Type Concept refresh, so the data quality gate reports the type concepts used by the v5.4 ETL (for example 32827, 32838, 32882) and the CDM version concept 756265 as missing from `CONCEPT`. For real work, download a current vocabulary bundle from [Athena](https://athena.ohdsi.org) and upload the files to `<landing volume>/vocab/` (tab-separated Athena files are detected automatically), then run with `download_vocab=false`.
+
+**Checks without a workspace.** `python3 tests/check_cdm_conformance.py` validates the DDL against the OHDSI spec and every ETL insert against the target table (count, names and order). CI runs it on every pull request (`.github/workflows/ci-static-checks.yml`), together with a check that the generated DDL and DQ checks are up to date.
+
+The cost associated with running the accelerator is the user's responsibility.

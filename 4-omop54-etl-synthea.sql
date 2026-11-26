@@ -18,39 +18,21 @@
 
 -- COMMAND ----------
 
--- MAGIC %python
--- MAGIC import json
--- MAGIC 
--- MAGIC project_name='omop-cdm-100K'
--- MAGIC omop_version="OMOP54"
--- MAGIC  
--- MAGIC with open(f'/tmp/{project_name}_configs.json','r') as f:
--- MAGIC     paths = json.load(f)
--- MAGIC     base_path = paths['base_path']
--- MAGIC     delta_path = paths['delta_path']
--- MAGIC 
--- MAGIC delta_bronze_path = f'{delta_path}/bronze'
--- MAGIC delta_silver_path = f'{delta_path}/silver/{omop_version}'
+-- MAGIC %run ./_config
 
 -- COMMAND ----------
 
+-- DBTITLE 1,expose the bronze Synthea tables as temporary views
 -- MAGIC %python
--- MAGIC table_names =['allergies','careplans','conditions','devices','encounters','imaging_studies',\
--- MAGIC               'immunizations','medications','observations','organizations','patients',\
--- MAGIC               'payer_transitions','payers','procedures','providers','supplies']
+-- MAGIC table_names = ['allergies','careplans','conditions','devices','encounters','imaging_studies',
+-- MAGIC                'immunizations','medications','observations','organizations','patients',
+-- MAGIC                'payer_transitions','payers','procedures','providers','supplies']
 -- MAGIC for table_name in table_names:
--- MAGIC     sql(f"""
--- MAGIC     CREATE OR REPLACE TEMPORARY VIEW {table_name} AS (
--- MAGIC       SELECT * FROM delta.`{delta_bronze_path}/{table_name}`
--- MAGIC       )
--- MAGIC     """
--- MAGIC     )
-
--- COMMAND ----------
-
--- MAGIC %py
--- MAGIC sql(f"USE {omop_version};")
--- MAGIC print(f"Using OMOP version {omop_version}")
+-- MAGIC     spark.sql(f"CREATE OR REPLACE TEMPORARY VIEW {table_name} AS SELECT * FROM {fq(catalog, bronze_schema, table_name)}")
+-- MAGIC
+-- MAGIC spark.sql(f"USE CATALOG {fq(catalog)}")
+-- MAGIC spark.sql(f"USE SCHEMA {fq(cdm_schema)}")
+-- MAGIC print(f"Writing OMOP CDM v{CDM_VERSION} tables to {catalog}.{cdm_schema} from {catalog}.{bronze_schema}")
 
 -- COMMAND ----------
 
@@ -410,37 +392,37 @@ SELECT
   ROW_NUMBER() OVER(
     ORDER BY
       p.id
-  ),
+  ) AS person_id,
   case
     upper(p.gender)
     when 'M' then 8507
     when 'F' then 8532
-  end,
-  YEAR(p.birthdate),
-  MONTH(p.birthdate),
-  DAY(p.birthdate),
-  p.birthdate,
+  end AS gender_concept_id,
+  YEAR(p.birthdate) AS year_of_birth,
+  MONTH(p.birthdate) AS month_of_birth,
+  DAY(p.birthdate) AS day_of_birth,
+  p.birthdate AS birth_datetime,
   case
     upper(p.race)
     when 'WHITE' then 8527
     when 'BLACK' then 8516
     when 'ASIAN' then 8515
     else 0
-  end,
+  end AS race_concept_id,
   case
     when upper(p.race) = 'HISPANIC' then 38003563
     else 0
-  end,
-  NULL,
-  0,
-  NULL,
-  p.id,
-  p.gender,
-  0,
-  p.race,
-  0,
-  p.ethnicity,
-  0
+  end AS ethnicity_concept_id,
+  NULL AS location_id,
+  NULL AS provider_id, -- unknown: NULL, not 0 (OMOP foreign key convention)
+  NULL AS care_site_id,
+  p.id AS person_source_value,
+  p.gender AS gender_source_value,
+  0 AS gender_source_concept_id,
+  p.race AS race_source_value,
+  0 AS race_source_concept_id,
+  p.ethnicity AS ethnicity_source_value,
+  0 AS ethnicity_source_concept_id
 from
   patients p
 where
@@ -469,10 +451,10 @@ SELECT
   ROW_NUMBER() OVER(
     ORDER BY
       person_id
-  ),
+  ) AS observation_period_id,
   person_id,
-  start_date,
-  end_date,
+  start_date AS observation_period_start_date,
+  end_date AS observation_period_end_date,
   32882 AS period_type_concept_id -- v5.4 Type Concept (was 44814724)
 FROM
   (
@@ -518,16 +500,16 @@ select
     when 'urgentcare' then 9203
     when 'outpatient' then 9202
     else 0
-  end,
-  av.visit_start_date,
-  av.visit_start_date,
-  av.visit_end_date,
-  av.visit_end_date,
+  end AS visit_concept_id,
+  av.visit_start_date AS visit_start_date,
+  av.visit_start_date AS visit_start_datetime,
+  av.visit_end_date AS visit_end_date,
+  av.visit_end_date AS visit_end_datetime,
   32827 AS visit_type_concept_id, -- EHR encounter record (was 44818517)
-  0,
-  null,
-  av.encounter_id,
-  0,
+  NULL AS provider_id, -- unknown: NULL, not 0
+  null AS care_site_id,
+  av.encounter_id AS visit_source_value,
+  0 AS visit_source_concept_id,
   0 AS admitted_from_concept_id,      -- v5.4 rename of admitting_source_concept_id
   NULL AS admitted_from_source_value, -- v5.4 rename of admitting_source_value
   0 AS discharged_to_concept_id,      -- v5.4 rename of discharge_to_concept_id
@@ -536,7 +518,7 @@ select
     partition by p.person_id
     order by
       av.visit_start_date
-  )
+  ) AS preceding_visit_occurrence_id
 from
   all_visits av
   join person p on av.patient = p.person_source_value
@@ -567,22 +549,22 @@ LIMIT
 
 INSERT OVERWRITE condition_occurrence
 select
-  row_number()over(order by p.person_id),
+  row_number()over(order by p.person_id) AS condition_occurrence_id,
   p.person_id,
-  coalesce(srctostdvm.target_concept_id,0) AS target_concept_id,
-  c.start,
-  c.start,
-  c.stop,
-  c.stop,
-  32827, -- condition_type_concept_id: EHR encounter record (was 32020)
-  null,
-  0,
+  coalesce(srctostdvm.target_concept_id,0) AS condition_concept_id,
+  c.start AS condition_start_date,
+  c.start AS condition_start_datetime,
+  c.stop AS condition_end_date,
+  c.stop AS condition_end_datetime,
+  32827 AS condition_type_concept_id, -- EHR encounter record (was 32020)
+  0 AS condition_status_concept_id,   -- v5.4 moved this column here (it was last in the v5.3.1 DDL)
+  null AS stop_reason,
+  NULL AS provider_id,                -- unknown: NULL, not 0
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0,
-  c.code,
-  coalesce(srctosrcvm.source_concept_id,0),
-  NULL,
-  0
+  NULL AS visit_detail_id,
+  c.code AS condition_source_value,
+  coalesce(srctosrcvm.source_concept_id,0) AS condition_source_concept_id,
+  NULL AS condition_status_source_value
 from conditions c
 inner join source_to_standard_vocab_map srctostdvm
 on srctostdvm.source_code             = c.code
@@ -653,9 +635,9 @@ select
   0 as unit_concept_id,
   null as range_low,
   null as range_high,
-  0 as provider_id,
+  NULL as provider_id,
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0 as visit_detail_id,
+  NULL as visit_detail_id,
   pr.code AS measurement_source_value,
   coalesce(srctosrcvm.source_concept_id,0) AS measurement_source_concept_id,
   null as unit_source_value,
@@ -686,14 +668,14 @@ select
   o.date,
   32827, -- measurement_type_concept_id: EHR encounter record (was 5001)
   0,
-  nanvl(cast(o.value as float), null) as value_as_number,
+  try_cast(o.value as double) as value_as_number, -- try_cast: non-numeric values become NULL (ANSI-safe on serverless)
   coalesce(srcmap2.target_concept_id,0) AS value_as_concept_id,
   coalesce(srcmap1.target_concept_id,0) AS unit_concept_id,
   null ,
   null ,
-  0 as provider_id,
+  NULL as provider_id,
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0 as visit_detail_id,
+  NULL as visit_detail_id,
   o.code AS measurement_source_value,
   coalesce(srctosrcvm.source_concept_id,0) AS measurement_source_concept_id,
   o.units AS unit_source_value,
@@ -745,22 +727,22 @@ LIMIT
 
 INSERT OVERWRITE procedure_occurrence
 SELECT
-  row_number()over(order by p.person_id),
+  row_number()over(order by p.person_id) AS procedure_occurrence_id,
   p.person_id,
-  coalesce(srctostdvm.target_concept_id, 0) as target_concept_id,
-  pr.start,
-  pr.start,
+  coalesce(srctostdvm.target_concept_id, 0) as procedure_concept_id,
+  pr.start AS procedure_date,
+  pr.start AS procedure_datetime,
   pr.stop AS procedure_end_date,     -- new in v5.4
   pr.stop AS procedure_end_datetime, -- new in v5.4
-  32827,                             -- procedure_type_concept_id: EHR encounter record (was 38000275)
-  0,
-  null,
-  0,
+  32827 AS procedure_type_concept_id, -- EHR encounter record (was 38000275)
+  0 AS modifier_concept_id,
+  null AS quantity,
+  NULL AS provider_id,               -- unknown: NULL, not 0
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0,
-  pr.code,
-  coalesce(srctosrcvm.source_concept_id,0),
-  NULL
+  NULL AS visit_detail_id,
+  pr.code AS procedure_source_value,
+  coalesce(srctosrcvm.source_concept_id,0) AS procedure_source_concept_id,
+  NULL AS modifier_source_value
 from procedures pr
 inner join source_to_standard_vocab_map  srctostdvm
   on srctostdvm.source_code             = pr.code
@@ -834,9 +816,9 @@ select
   null as  sig,
   0 as route_concept_id,
   0 as lot_number,
-  0 as provider_id,
+  NULL as provider_id,
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0 as visit_detail_id,
+  NULL as visit_detail_id,
   c.code AS drug_source_value,
   coalesce(srctosrcvm.source_concept_id,0) AS drug_source_concept_id,
   null as  route_source_value,
@@ -872,9 +854,9 @@ select
   null,
   0,
   0,
-  0,
+  NULL,
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0,
+  NULL,
   m.code,
   coalesce(srctosrcvm.source_concept_id,0),
   null,
@@ -910,9 +892,9 @@ select
   null,
   0,
   0,
-  0,
+  NULL,
   fv.visit_occurrence_id_new AS visit_occurrence_id,
-  0,
+  NULL,
   i.code,
   coalesce(srctosrcvm.source_concept_id,0),
   null,
@@ -1206,15 +1188,15 @@ SELECT * FROM drug_era LIMIT 100;
 
 INSERT OVERWRITE cdm_source 
 SELECT
-'Synthea synthetic health database',
-'Synthea',
-'Databricks HLS',
-'SyntheaTM is a Synthetic Patient Population Simulator. The goal is to output synthetic, realistic (but not real), patient data and associated health records in a variety of formats.',
-'https://synthetichealth.github.io/synthea/',
-'https://github.com/databricks-industry-solutions/omop-cdm',
-current_date(), -- NB: Set this value to the day the source data was pulled
-current_date(), 
-'5.4',
+'Synthea synthetic health database' AS cdm_source_name,
+'Synthea' AS cdm_source_abbreviation,
+'Databricks HLS' AS cdm_holder,
+'SyntheaTM is a Synthetic Patient Population Simulator. The goal is to output synthetic, realistic (but not real), patient data and associated health records in a variety of formats.' AS source_description,
+'https://synthetichealth.github.io/synthea/' AS source_documentation_reference,
+'https://github.com/databricks-industry-solutions/omop-cdm' AS cdm_etl_reference,
+current_date() AS source_release_date, -- NB: Set this value to the day the source data was pulled
+current_date() AS cdm_release_date,
+'5.4' AS cdm_version,
 756265 AS cdm_version_concept_id, -- OMOP CDM Version 5.4 (new, required in v5.4)
 vocabulary_version
 from vocabulary 

@@ -12,15 +12,18 @@
 
 -- COMMAND ----------
 
-DESCRIBE DATABASE OMOP54
+-- MAGIC %run ./_config
 
 -- COMMAND ----------
 
-select * from omop54.source_to_standard_vocab_map
+-- MAGIC %python
+-- MAGIC spark.sql(f"USE CATALOG {fq(catalog)}")
+-- MAGIC spark.sql(f"USE SCHEMA {fq(cdm_schema)}")
+-- MAGIC display(spark.sql(f"DESCRIBE SCHEMA EXTENDED {fq(catalog, cdm_schema)}"))
 
 -- COMMAND ----------
 
-USE OMOP54
+select * from source_to_standard_vocab_map limit 100
 
 -- COMMAND ----------
 

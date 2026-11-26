@@ -92,6 +92,66 @@ def delta_type(ohdsi_type: str) -> str:
     raise ValueError(f"Unmapped OHDSI datatype: {ohdsi_type!r}")
 
 
+def is_true(v: str | None) -> bool:
+    return (v or "").strip().upper() in ("TRUE", "YES")
+
+
+# Liquid clustering keys: clinical tables cluster on person_id; large vocabulary tables on their lookup key.
+VOCAB_CLUSTER_KEYS = {
+    "concept": "concept_id",
+    "concept_relationship": "concept_id_1",
+    "concept_ancestor": "ancestor_concept_id",
+    "concept_synonym": "concept_id",
+    "drug_strength": "drug_concept_id",
+    "source_to_concept_map": "source_code",
+}
+
+
+def primary_keys(tables) -> dict:
+    """table -> single PK column, from the OHDSI isPrimaryKey flag."""
+    pks = {}
+    for t, fields in tables.items():
+        cols = [f["cdmFieldName"].strip().lower() for f in fields if is_true(f.get("isPrimaryKey"))]
+        if len(cols) == 1:
+            pks[t] = cols[0]
+    return pks
+
+
+def foreign_keys(tables, pks) -> list:
+    """(table, column, ref_table, ref_column) for FKs that point at a single-column PK."""
+    out = []
+    for t, fields in tables.items():
+        for f in fields:
+            if not is_true(f.get("isForeignKey")):
+                continue
+            ref_t = (f.get("fkTableName") or "").strip().lower()
+            ref_c = (f.get("fkFieldName") or "").strip().lower()
+            if pks.get(ref_t) == ref_c:
+                out.append((t, f["cdmFieldName"].strip().lower(), ref_t, ref_c))
+    return out
+
+
+def _text(v: str | None) -> str:
+    v = re.sub(r"\s+", " ", v or "").strip()
+    return "" if v.upper() in ("NA", "N/A") else v
+
+
+def column_comment(fld: dict) -> str:
+    """OHDSI user guidance, then the OHDSI ETL convention, then the FK target, so the column comment says what
+    the field means, how it should be populated and how it joins."""
+    parts = []
+    guidance, etl = _text(fld.get("userGuidance")), _text(fld.get("etlConventions"))
+    if guidance:
+        parts.append(guidance)
+    if etl:
+        parts.append(f"ETL convention: {etl}")
+    if is_true(fld.get("isForeignKey")) and _text(fld.get("fkTableName")):
+        ref = _text(fld.get("fkTableName")).upper()
+        ref_col = _text(fld.get("fkFieldName")).lower()
+        parts.append(f"Foreign key to {ref}.{ref_col}." if ref_col else f"Foreign key to {ref}.")
+    return clean_comment(" ".join(parts))
+
+
 def clean_comment(text: str | None) -> str:
     if not text:
         return ""
@@ -111,10 +171,10 @@ def load_spec(spec_dir: Path, cdm_version: str):
     with field_csv.open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
             tables.setdefault(row["cdmTableName"].strip().lower(), []).append(row)
-    table_desc: dict[str, str] = {}
+    table_desc: dict[str, dict] = {}
     with table_csv.open(encoding="utf-8-sig", newline="") as f:
         for row in csv.DictReader(f):
-            table_desc[row["cdmTableName"].strip().lower()] = row.get("tableDescription", "")
+            table_desc[row["cdmTableName"].strip().lower()] = row
     return tables, table_desc
 
 
@@ -131,19 +191,39 @@ def python_cell(lines: list[str], title: str | None = None) -> str:
     return "\n".join(out)
 
 
-def create_table_sql(table: str, fields: list[dict], description: str) -> str:
+def create_table_sql(table: str, fields: list[dict], description: str, pk_col: str | None = None,
+                     table_row: dict | None = None, category: str = "", cdm_version: str = "5.4") -> str:
     cols = []
+    names = []
     for fld in fields:
         name = fld["cdmFieldName"].strip().strip('"').lower()
-        comment = clean_comment(fld.get("userGuidance"))
+        names.append(name)
+        comment = column_comment(fld)
         col = f"  {name} {delta_type(fld['cdmDatatype'])}"
+        if name == pk_col:
+            col += " NOT NULL"
         if comment:
             col += f" COMMENT '{comment}'"
         cols.append(col)
     sql = f"CREATE OR REPLACE TABLE {table.upper()} (\n" + ",\n".join(cols) + "\n) USING DELTA"
-    tcomment = clean_comment(description)
+    cluster_key = "person_id" if "person_id" in names else VOCAB_CLUSTER_KEYS.get(table)
+    if cluster_key:
+        sql += f"\nCLUSTER BY ({cluster_key})"
+    table_row = table_row or {}
+    tcomment = clean_comment(" ".join(x for x in (_text(description), _text(table_row.get("userGuidance"))) if x))
     if tcomment:
         sql += f"\nCOMMENT '{tcomment}'"
+    props = {
+        "omop.cdm_version": cdm_version,
+        "omop.table_category": category,
+        "omop.ohdsi_doc_url": f"https://ohdsi.github.io/CommonDataModel/cdm{cdm_version.replace('.', '')}.html#{table}",
+    }
+    etl = _text(table_row.get("etlConventions"))
+    if etl:
+        props["omop.ohdsi.etl_conventions"] = etl[:2000]
+    sql += "\nTBLPROPERTIES (\n" + ",\n".join(
+        f"  '{k}' = '{v.replace(chr(92), chr(92) * 2).replace(chr(39), chr(92) + chr(39))}'" for k, v in props.items()
+    ) + "\n)"
     return sql + ";"
 
 
@@ -190,45 +270,59 @@ def build_notebook(tables, table_desc, cdm_version: str, spec_ref: str) -> str:
             ]
         )
     )
+    cells.append("-- MAGIC %run ./_config")
     cells.append(
         python_cell(
             [
-                "import json",
-                "",
-                "project_name='omop-cdm-100K'",
-                f'omop_version="{version_tag}"',
-                "",
-                "with open(f'/tmp/{project_name}_configs.json','r') as f:",
-                "    paths = json.load(f)",
-                "    base_path = paths['base_path']",
-                "    delta_path = paths['delta_path']",
-                "",
-                "delta_bronze_path = f'{delta_path}/bronze'",
-                "delta_silver_path = f'{delta_path}/silver/{omop_version}'",
-                "",
-                'print(f"{omop_version} database tables will be stored in {delta_silver_path}")',
+                "# (Re)create the CDM schema. All CDM tables are Unity Catalog managed Delta tables.",
+                "spark.sql(f\"USE CATALOG {fq(catalog)}\")",
+                "spark.sql(f\"DROP SCHEMA IF EXISTS {fq(catalog, cdm_schema)} CASCADE\")",
+                "spark.sql(",
+                f"    f\"CREATE SCHEMA {{fq(catalog, cdm_schema)}} COMMENT 'OMOP Common Data Model v{cdm_version} (OHDSI). "
+                "Standardized vocabularies and clinical data, generated from the OHDSI specification.'\"",
+                ")",
+                "spark.sql(f\"USE SCHEMA {fq(cdm_schema)}\")",
+                "print(f\"Creating OMOP CDM tables in {catalog}.{cdm_schema}\")",
             ],
-            title="initial configurations",
-        )
-    )
-    cells.append(
-        "-- DBTITLE 0,Drop Existing Database\n"
-        + "\n".join(
-            [
-                "-- MAGIC %python",
-                '-- MAGIC sql(f"DROP DATABASE IF EXISTS {omop_version} CASCADE;")',
-                "-- MAGIC sql(f\"CREATE DATABASE IF NOT EXISTS {omop_version} LOCATION '{delta_silver_path}'\")",
-                '-- MAGIC sql(f"USE {omop_version};")',
-            ]
+            title="create the CDM schema",
         )
     )
     cells.append(md([f"## Create OMOP CDM v{cdm_version} tables"]))
 
+    pks = primary_keys(tables)
+    fks = foreign_keys(tables, pks)
     for cat, ts in CATEGORIES.items():
         cells.append(md([f"### {cat}"]))
         for t in ts:
             cells.append(md([f"#### {t.upper()}", f"[OHDSI documentation]({anchor_base}#{t})"]))
-            cells.append(create_table_sql(t, tables[t], table_desc.get(t, "")))
+            row = table_desc.get(t, {})
+            cells.append(create_table_sql(t, tables[t], row.get("tableDescription", ""), pks.get(t), row, cat, cdm_version))
+
+    cells.append(
+        md(
+            [
+                "## Primary and foreign keys (informational)",
+                f"Unity Catalog informational constraints for the {len(pks)} primary keys and {len(fks)} foreign keys in the "
+                "OHDSI specification. They are not enforced (except NOT NULL on primary key columns), but they document the "
+                "join paths for SQL editors, BI tools, Genie and other AI tools.",
+            ]
+        )
+    )
+    cells.append(
+        "\n".join(
+            f"ALTER TABLE {t.upper()} ADD CONSTRAINT pk_{t} PRIMARY KEY ({c});" for t, c in sorted(pks.items())
+        )
+    )
+    by_table: "OrderedDict[str, list]" = OrderedDict()
+    for t, c, rt, rc in fks:
+        by_table.setdefault(t, []).append((c, rt, rc))
+    for t, items in by_table.items():
+        cells.append(
+            "\n".join(
+                f"ALTER TABLE {t.upper()} ADD CONSTRAINT fk_{t}_{c} FOREIGN KEY ({c}) REFERENCES {rt.upper()} ({rc});"
+                for c, rt, rc in items
+            )
+        )
 
     meta_cols = [f["cdmFieldName"].strip().lower() for f in tables["metadata"]]
     expected_meta = [

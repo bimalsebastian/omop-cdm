@@ -46,36 +46,42 @@
 # MAGIC 
 # MAGIC In this solution accelerator, we provide a few examples to show how the lakehouse paradigm can be leveraged to support OMOP CDM.
 # MAGIC 
-# MAGIC   1. `README`: This notebook
-# MAGIC   2. `RUNME`: Automating the end-to-end workflow 
-# MAGIC   3. `0-config`: configuration and setup
-# MAGIC   3. `1-data-ingest`: To ingest synthetic records in csv format from cloud to delta bronze layer and create a synthea database
-# MAGIC   4. `2-omop54-cdm-setup`: Definitions of the OMOP CDM v5.4 common data model for Delta (DDL), generated from the OHDSI specification with table and column comments
-# MAGIC   5. `3-omop_vocab_setup`: create OMOP [vocabulary tables](https://www.ohdsi.org/analytic-tools/athena-standardized-vocabularies/)
-# MAGIC   6. `4-omop54-etl-synthea`: Example ETL for transforming synthea resources into OMOP CDM v5.4
-# MAGIC   7. `5-analysis/CHF-cohort-building`: Example notebook to create a cohort of patients with Chronic Heart Failure and look at emergency room visit trends by gender and age
-# MAGIC   8. `5-analysis/drug-analysis`: Examples for analysis of drug prescription trends
-# MAGIC   9. `5-analysis/sample-omop_queries`: Sample SQL queries from OHDSI
+# MAGIC | Notebook | Job task | What it does |
+# MAGIC |---|---|---|
+# MAGIC | `_config` | (included by every notebook) | Job parameters as widgets: catalog and schemas, landing volume |
+# MAGIC | `00-setup` | `setup` | Creates the bronze, data quality and metadata schemas and the landing volume |
+# MAGIC | `01-download-data` | `download_data` | Copies the public Synthea extract (~90K patients) and the sample OMOP vocabulary into the landing volume |
+# MAGIC | `1-data-ingest` | `ingest_synthea` | Loads Synthea CSVs into UC bronze tables, with an optional consistent patient sample |
+# MAGIC | `2-omop54-cdm-setup` | `cdm_setup` | **Generated** OMOP CDM v5.4 DDL: comments, primary and foreign keys, clustering, OHDSI table properties |
+# MAGIC | `3-omop-vocab-setup` | `vocab_setup` | Loads the vocabulary with tolerant parsing; rows that cannot be parsed go to `vocab_load_rejects` |
+# MAGIC | `4-omop54-etl-synthea` | `etl_synthea_to_omop` | Synthea to OMOP CDM v5.4 ETL (named, v5.4-ordered inserts; v5.4 type concepts) |
+# MAGIC | `8-omop54-data-quality` | `data_quality` | DQX data quality gate with 402 checks generated from the OHDSI spec (DQD categories) |
+# MAGIC | `9-omop54-metadata-context` | `metadata_context` | Writes ETL-contributed metadata and context back to Unity Catalog (see [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md)) |
+# MAGIC | `10-omop54-genie-space` | `genie_space` | Creates or updates a Genie space over the CDM using that context |
+# MAGIC | `5-CHF-cohort-building` | `cohort_chf` | Chronic heart failure cohort and ER visit incidence (Python; was R) |
+# MAGIC | `6-drug-analysis` | `drug_analysis` | Drug usage trends and FP-Growth drug co-occurrence (`pyspark.ml`) |
+# MAGIC | `7-sample-omop-queries` | `sample_queries` | Sample OHDSI SQL queries |
+# MAGIC | `RUNME` | (legacy) | The original classic-cluster job definition. Use the bundle below instead |
 
 # COMMAND ----------
 
 # MAGIC %md
 # MAGIC ### What's new in OMOP CDM v5.4
 # MAGIC This accelerator now targets **OMOP CDM v5.4** (previously v5.3.1). Compared with v5.3.1, v5.4 adds native support for episode-based analysis such as oncology, links between related records, and a set of new and renamed fields. Source: [OHDSI, Changes v5.3 → v5.4](https://ohdsi.github.io/CommonDataModel/cdm54Changes.html). OHDSI's summary is 3 tables added, 1 removed, 8 fields renamed and 21 fields added.
-# MAGIC 
+# MAGIC
 # MAGIC **New tables**
 # MAGIC - `EPISODE`: groups lower-level clinical events into clinically meaningful disease phases, outcomes and treatments, for example a cancer disease episode, a line of therapy or a treatment cycle. Episodes can be nested (`episode_parent_id`) and ordered (`episode_number`).
 # MAGIC - `EPISODE_EVENT`: links the events that make up an episode (conditions, drugs, procedures, measurements and so on) to that episode.
 # MAGIC - `COHORT`: cohort membership now has a standard home in the CDM schema. In v5.3.1 it lived in a separate results schema. `COHORT_DEFINITION` was already part of the CDM and is unchanged.
-# MAGIC 
+# MAGIC
 # MAGIC **Removed table**
 # MAGIC - `ATTRIBUTE_DEFINITION`.
-# MAGIC 
+# MAGIC
 # MAGIC **Linking related records**
 # MAGIC - `MEASUREMENT`, `OBSERVATION` and `NOTE` gain `*_event_id` and `*_event_field_concept_id`. A record can now point at the record it relates to in another table, for example a tumour measurement linked to the condition it describes.
-# MAGIC 
+# MAGIC
 # MAGIC **New and renamed fields**
-# MAGIC 
+# MAGIC
 # MAGIC | Table | Change in v5.4 |
 # MAGIC |---|---|
 # MAGIC | `PROCEDURE_OCCURRENCE` | + `procedure_end_date`, `procedure_end_datetime` |
@@ -89,9 +95,9 @@
 # MAGIC | `METADATA` | + `metadata_id` (required), `value_as_number` |
 # MAGIC | `CDM_SOURCE` | + `cdm_version_concept_id`; source name, abbreviation, holder, source release date and CDM release date become mandatory |
 # MAGIC | `VOCABULARY` | `vocabulary_reference` and `vocabulary_version` become optional |
-# MAGIC 
+# MAGIC
 # MAGIC OHDSI released CDM v5.5 in August 2026. It builds on v5.4, and `tools/generate_cdm_ddl.py` can produce a v5.5 DDL from the v5.5 specification when you need it.
-# MAGIC 
+# MAGIC
 # MAGIC ### What's new in this accelerator
 # MAGIC - **Generated v5.4 DDL with built-in documentation.** `2-omop54-cdm-setup` is generated by `tools/generate_cdm_ddl.py` from the OHDSI v5.4 specification in `tools/ohdsi_cdm_v5.4/` (OHDSI/CommonDataModel commit `b90ae94`). Every one of the 39 tables and 432 columns carries the OHDSI description as a table or column comment, so the model documents itself in the catalog for analysts, Genie and other AI tools. The CDM version is a parameter of the generator.
 # MAGIC - **ETL updated for v5.4.** `4-omop54-etl-synthea` writes the new v5.4 columns in v5.4 column order (`MEASUREMENT`, `PROCEDURE_OCCURRENCE`, `CDM_SOURCE`, `METADATA`) and uses the v5.4 visit column names. Provenance fields use the standard Type Concepts that OHDSI ETL-Synthea uses for v5.4, for example 32827 *EHR encounter record* and 32838 *EHR prescription*.
@@ -99,8 +105,13 @@
 # MAGIC - **New database name.** Tables live in the `OMOP54` database (was `OMOP531`). All notebooks and `RUNME` have been updated.
 # MAGIC - **Static conformance check.** `python3 tests/check_cdm_conformance.py` checks the DDL against the OHDSI specification, checks every positional ETL insert against the target table, and flags stale v5.3.1 references. It uses only the Python standard library and needs no Spark.
 # MAGIC - **Upgrade notes.** [`UPGRADE_CDM_V54.md`](UPGRADE_CDM_V54.md) lists every change, the type-concept mapping, and the remaining work.
-# MAGIC 
-# MAGIC **Status:** the v5.4 schema and ETL pass the static conformance check but have not yet been run end to end on a workspace. `EPISODE` and `EPISODE_EVENT` are created but not yet populated by the Synthea ETL. An oncology episode example is the next planned addition (see `UPGRADE_CDM_V54.md`).
+# MAGIC
+# MAGIC - **Unity Catalog and serverless.** Everything is a UC managed table in a parameterised `catalog.schema`. Raw files land in a UC Volume. The pipeline runs as a serverless job: no DBFS, no `/tmp` hand-offs, no SparkR, no RDD APIs, and it is ANSI-SQL safe.
+# MAGIC - **Databricks Asset Bundle.** `databricks.yml` defines the whole pipeline as one job with parameters (see *Running the accelerator* below).
+# MAGIC - **DQX data quality gate.** `8-omop54-data-quality` runs DQX checks generated from the OHDSI spec by `tools/generate_dq_checks.py`, in the OHDSI Data Quality Dashboard categories, and writes results history and quarantine tables. Set `fail_on_error=true` to block a release.
+# MAGIC - **ETL-contributed metadata and context.** `9-omop54-metadata-context` writes provenance, live statistics, DQ status, tags (including PHI risk), a data dictionary, mapping coverage, an unmapped source code worklist and metric views back to Unity Catalog. `10-omop54-genie-space` builds a Genie space on top. See [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md).
+# MAGIC
+# MAGIC **Status:** tested end to end on a serverless, Unity Catalog workspace with a 10% patient sample (about 9K patients): all 13 job tasks pass, the DQX gate reports no error-level failures in the clinical tables, and the Genie space answers OMOP questions correctly (for example, type 2 diabetes including all subtypes via `CONCEPT_ANCESTOR`). `EPISODE` and `EPISODE_EVENT` are created but not yet populated by the Synthea ETL; an oncology episode example is the next planned addition (see `UPGRADE_CDM_V54.md`).
 
 # COMMAND ----------
 

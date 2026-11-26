@@ -32,18 +32,20 @@
 
 # COMMAND ----------
 
-# MAGIC %sql
-# MAGIC USE OMOP54
+# MAGIC %run ./_config
 
 # COMMAND ----------
 
-library(SparkR)
-library(glue)
+spark.sql(f"USE CATALOG {fq(catalog)}")
+spark.sql(f"USE SCHEMA {fq(cdm_schema)}")
 
-target_condition_concept_id<-4229440  #Chronic congestive heart failure (disorder)
-target_drug_concept_id<-1719286       #10 ML Furosemide 10 MG/ML Injection
+# COMMAND ----------
 
-target_cohort_query<-glue("
+# DBTITLE 1,target cohort
+target_condition_concept_id = 4229440  # Chronic congestive heart failure (disorder)
+target_drug_concept_id = 1719286       # 10 ML Furosemide 10 MG/ML Injection
+
+target_cohort_query = f"""
 with targetConditionSet AS
 (
   SELECT person_id, min(condition_start_date) as condition_start_date
@@ -72,12 +74,10 @@ INNER JOIN observation_period
   ON targetConditionSet.person_id = targetDrugExposure.person_id
   AND targetConditionSet.condition_start_date > targetDrugExposure.drug_exposure_start_date
 WHERE targetDrugExposure.person_id IS NULL
-  ;
-"
-)
+"""
 
-target_cohort_df<-sql(as.character(target_cohort_query))
-createOrReplaceTempView(target_cohort_df,'targetCohort')
+target_cohort_df = spark.sql(target_cohort_query)
+target_cohort_df.createOrReplaceTempView("targetCohort")
 display(target_cohort_df)
 
 # COMMAND ----------
@@ -88,18 +88,18 @@ display(target_cohort_df)
 
 # COMMAND ----------
 
-outcome_concept_id<-9203  #Emergency Room Visit
-outcome_cohort_query=glue("
+outcome_concept_id = 9203  # Emergency Room Visit
+outcome_cohort_query = f"""
   SELECT 2 AS cohort_definition_id,
   visit_occurrence.person_id AS subject_id,
   visit_occurrence.visit_start_date AS cohort_start_date,
   visit_occurrence.visit_end_date AS cohort_end_date
   FROM  visit_occurrence
   WHERE visit_occurrence.visit_concept_id IN ({outcome_concept_id})
-  GROUP BY visit_occurrence.person_id, visit_occurrence.visit_start_date, 
-  visit_occurrence.visit_end_date")
-outcome_cohort_df<-sql(as.character(outcome_cohort_query))
-createOrReplaceTempView(outcome_cohort_df,'outcomeCohort')
+  GROUP BY visit_occurrence.person_id, visit_occurrence.visit_start_date,
+  visit_occurrence.visit_end_date"""
+outcome_cohort_df = spark.sql(outcome_cohort_query)
+outcome_cohort_df.createOrReplaceTempView("outcomeCohort")
 display(outcome_cohort_df)
 
 # COMMAND ----------
@@ -110,7 +110,7 @@ display(outcome_cohort_df)
 
 # COMMAND ----------
 
-createOrReplaceTempView(union(target_cohort_df,outcome_cohort_df),'CHF_cohort')
+target_cohort_df.unionByName(outcome_cohort_df).createOrReplaceTempView("CHF_cohort")
 
 # COMMAND ----------
 
@@ -174,42 +174,51 @@ createOrReplaceTempView(union(target_cohort_df,outcome_cohort_df),'CHF_cohort')
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## 4. Write Cohorts to Results Schema
-# MAGIC To ensure reproducibility and accessibility of results to other researchers, or regulators it is important to ensure that cohorts are stored and accessible. This is done by writing resulting cohorts, as well as cohort definition (information regarding how the cohort is created including the `sql` code used to create the cohort) into the Results Schema:
+# MAGIC ## 4. Write Cohorts to the CDM
+# MAGIC To ensure reproducibility and accessibility of results to other researchers, or regulators it is important to ensure that cohorts are stored and accessible. In CDM v5.4 the `COHORT` and `COHORT_DEFINITION` tables live in the CDM schema. We write the resulting cohorts, as well as the cohort definition (including the `sql` used to create the cohort):
 
 # COMMAND ----------
 
 # DBTITLE 1,write to cohort_definition
-# MAGIC %r
-# MAGIC targetCohort_Description<-"
-# MAGIC patients who are newly diagnosed with chronic congestive heart failure (CCHF)
-# MAGIC persons with a condition occurrence record of CCHF or any descendants, indexed at the first diagnosis
-# MAGIC who have >1095 days of prior observation before their first diagnosis
-# MAGIC and have no Furosemide exposure any time prior to first CCHF diagnosis
-# MAGIC target_condition_concept_id=4229440  #Chronic congestive heart failure (disorder)
-# MAGIC target_drug_concept_id=1719286       #10 ML Furosemide 10 MG/ML Injection
-# MAGIC "
-# MAGIC 
-# MAGIC sql(as.character(glue("
-# MAGIC   INSERT INTO OMOP54.cohort_definition
-# MAGIC   select
-# MAGIC   1, 'CHF_cohort', '{targetCohort_Description}', 1, '{target_cohort_query}',1, current_date()
-# MAGIC ")))
+target_cohort_description = """patients who are newly diagnosed with chronic congestive heart failure (CCHF):
+persons with a condition occurrence record of CCHF or any descendants, indexed at the first diagnosis,
+who have >1095 days of prior observation before their first diagnosis
+and have no Furosemide exposure any time prior to first CCHF diagnosis.
+target_condition_concept_id=4229440 (Chronic congestive heart failure (disorder));
+target_drug_concept_id=1719286 (10 ML Furosemide 10 MG/ML Injection)"""
+
+from pyspark.sql import Row
+import datetime
+
+spark.sql("DELETE FROM cohort_definition WHERE cohort_definition_id = 1")
+spark.createDataFrame(
+    [Row(
+        cohort_definition_id=1,
+        cohort_definition_name="CHF_cohort",
+        cohort_definition_description=target_cohort_description,
+        definition_type_concept_id=1,
+        cohort_definition_syntax=target_cohort_query,
+        subject_concept_id=1,
+        cohort_initiation_date=datetime.date.today(),
+    )],
+    schema=spark.table("cohort_definition").schema,
+).write.insertInto(fq(catalog, cdm_schema, "cohort_definition"))
 
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC INSERT INTO OMOP54.cohort
-# MAGIC   Select cohort_definition_id, 
-# MAGIC          subject_id, 
-# MAGIC          cohort_start_date, 
+# MAGIC DELETE FROM cohort WHERE cohort_definition_id IN (1, 2);
+# MAGIC INSERT INTO cohort
+# MAGIC   Select cohort_definition_id,
+# MAGIC          subject_id,
+# MAGIC          cohort_start_date,
 # MAGIC          cohort_end_date
 # MAGIC   from CHF_cohort
 
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC select * from cohort
+# MAGIC select cohort_definition_id, count(*) as n_subjects from cohort group by cohort_definition_id
 
 # COMMAND ----------
 

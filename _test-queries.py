@@ -4,6 +4,15 @@
 
 # COMMAND ----------
 
+# MAGIC %run ./_config
+
+# COMMAND ----------
+
+spark.sql(f"USE CATALOG {fq(catalog)}")
+spark.sql(f"USE SCHEMA {fq(cdm_schema)}")
+
+# COMMAND ----------
+
 # MAGIC %md
 # MAGIC ## Query Example 1
 

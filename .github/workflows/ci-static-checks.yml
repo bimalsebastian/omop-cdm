@@ -1,0 +1,23 @@
+name: Static checks (CDM conformance)
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generated files are up to date with the OHDSI spec
+        run: |
+          python3 tools/generate_cdm_ddl.py
+          python3 tools/generate_dq_checks.py
+          git diff --exit-code -- 2-omop54-cdm-setup.sql dq/omop54_dqx_checks.json
+      - name: DDL and ETL conform to OMOP CDM v5.4
+        run: python3 tests/check_cdm_conformance.py

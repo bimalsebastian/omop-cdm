@@ -1,6 +1,6 @@
 # Upgrade: OMOP CDM v5.3.1 → v5.4
 
-Status: **phase 1 (schema and ETL compatibility) complete and statically validated. Not yet run on a Databricks workspace.**
+Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverless, Asset Bundle, DQX, metadata and context, Genie) complete, and tested end to end on a serverless Unity Catalog workspace with a 10% Synthea sample.**
 
 ## 1. What changed
 
@@ -61,17 +61,44 @@ Status: **phase 1 (schema and ETL compatibility) complete and statically validat
 
 ## 3. Not done yet (next phases)
 
-| Phase | Item | Estimate | Notes |
-|---|---|---|---|
-| 1b | End-to-end run on a workspace (100K Synthea), row counts, spot checks, `cdm_source`/`metadata` checks | 2–4 days | Needs the public `hls-eng-data-public` buckets to still be readable, and a v5.4-compatible Athena vocabulary that includes concepts 756265, 32827, 32838 and 32882 |
-| 1b | Oncology `EPISODE` / `EPISODE_EVENT` example from Synthea cancer modules | 5–10 days | Follow the OHDSI Oncology WG ETL OnRamp and the ETL-LambdaBuilder `ICD10CM_to_Episode_Mapping` / `MM_treatment_Episodes` guidance |
-| 1b | Optional: write `visit_detail`, `observation`, `device_exposure`, `death` from Synthea, as ETL-Synthea `v540` does | 2–4 days | The current ETL writes 10 of 39 tables |
-| 2 | Unity Catalog namespace, Volumes for landing and vocabulary, remove DBFS and `/tmp` hand-offs; PK/FK informational constraints | 3–5 days | |
-| 2 | Serverless compatibility (SparkR → sparklyr or SQL, RDD/`pyspark.mllib` → `pyspark.ml`) | 3–5 days | |
-| 2 | Databricks Asset Bundle with CI (`bundle validate`, conformance check) replacing RUNME | 2–4 days | |
-| 2 | Lakeflow Declarative Pipelines for bronze → silver OMOP with expectations; DQ gates (DQX rules for the OHDSI DQD checks) | 9–18 days | |
+| Item | Estimate | Notes |
+|---|---|---|
+| Oncology `EPISODE` / `EPISODE_EVENT` example from Synthea cancer modules | 5–10 days | Follow the OHDSI Oncology WG ETL OnRamp and the ETL-LambdaBuilder `ICD10CM_to_Episode_Mapping` / `MM_treatment_Episodes` guidance |
+| Write `visit_detail`, `observation`, `device_exposure`, `death`, `location`, `care_site`, `provider` from Synthea, as ETL-Synthea `v540` does | 3–5 days | The ETL writes 10 of 39 tables |
+| Lakeflow Declarative Pipelines for bronze to silver OMOP, with expectations; comments and properties declared on each table | 6–10 days | The DQX checks and metadata mechanisms carry over |
+| Full 100% (~90K patient) run and timing | 0.5 day | Tested so far with a 10% sample: the clean run of all 13 tasks took about 25 minutes on serverless |
+| Review visit derivation | 1–2 days | `visit_occurrence` covers 4,095 of 8,846 persons (21K visits) in the 10% sample. The inherited visit grouping logic keeps only some encounters; compare with OHDSI ETL-Synthea `v540` (`AllVisitTable`, `AAVITable`, `final_visit_ids`) |
+| Governed tags and ABAC policies (for example masking columns tagged `phi_risk`) | 1–2 days | Tags are written today as regular tags |
 
 ## 4. Regenerating for another CDM version
 1. Copy the OHDSI `OMOP_CDMv<version>_Field_Level.csv` and `_Table_Level.csv` into `tools/ohdsi_cdm_v<version>/`, with a `SOURCE.md` recording the commit.
 2. Run `python3 tools/generate_cdm_ddl.py --cdm-version <version> --spec-dir tools/ohdsi_cdm_v<version> --out 2-omop<tag>-cdm-setup.sql`.
 3. Update the ETL inserts until `python3 tests/check_cdm_conformance.py --cdm-version <version>` passes.
+
+
+## 5. Phase 2: Unity Catalog, serverless, bundle, DQX, metadata and context
+
+| Area | Change |
+|---|---|
+| Configuration | `_config` defines job parameters as widgets (`catalog`, `cdm_schema`, `bronze_schema`, `dq_schema`, `meta_schema`, `landing_volume`). This replaces the `/tmp/<project>_configs.json` hand-off, which does not work across serverless tasks |
+| Storage | UC managed tables in `catalog.schema`; raw files in the UC Volume `<bronze_schema>.<landing_volume>`; no DBFS paths, no `LOCATION` clauses, no Hive metastore |
+| Data | `01-download-data` copies the public Synthea and vocabulary extracts over HTTPS (serverless cannot read arbitrary `s3://` paths). `1-data-ingest` supports a consistent patient sample (`patient_sample_pct`) |
+| DDL | Primary keys (27) and foreign keys (176) as UC informational constraints; liquid clustering on `person_id` and vocabulary lookup keys; OHDSI ETL conventions and FK targets in column comments; `omop.*` table properties |
+| Serverless | CHF cohort notebook rewritten from R (SparkR) to Python; drug analysis uses `pyspark.ml.fpm.FPGrowth` instead of RDDs and `pyspark.mllib`; `spark.sql` instead of bare `sql()`; ANSI-safe casts |
+| Orchestration | `databricks.yml` Asset Bundle: one serverless job, all settings as job parameters; `RUNME` is legacy |
+| Data quality | `8-omop54-data-quality`: DQX 0.17.2, 402 checks generated from the OHDSI spec (`tools/generate_dq_checks.py`, `dq/omop54_dqx_checks.json`) in DQD categories; results history, `dq_latest` view, quarantine tables, optional release gate |
+| Metadata and context | `9-omop54-metadata-context` and `10-omop54-genie-space`; see `docs/METADATA_AND_CONTEXT.md` |
+| CI | `.github/workflows/ci-static-checks.yml`: generated files up to date, conformance check |
+
+## 6. Defects found by running the pipeline end to end
+
+Running the upgraded pipeline on serverless, under ANSI SQL and with the DQX gate, surfaced issues that the classic-compute accelerator had masked:
+
+| # | Defect | Root cause | Fix |
+|---|---|---|---|
+| 1 | `condition_occurrence` values shifted by one column | v5.4 moved `condition_status_concept_id` to after `condition_type_concept_id` (it was last in the v5.3.1 DDL). The positional insert kept the right count, so visit ids landed in `provider_id` and codes in `visit_detail_id`. Found by the DQX foreign key checks | All CDM inserts now name every value in v5.4 order; the conformance check rejects unnamed values and wrong order |
+| 2 | `provider_id = 0` and `visit_detail_id = 0` in event tables | OMOP convention is NULL for unknown foreign keys | NULL in all inserts |
+| 3 | Vocabulary load failed on serverless (`CANNOT_PARSE_TIMESTAMP`) | 533 concept names contain unescaped quotes (for example `0.5'"X396'"`). The old notebook's `LEGACY` time parser silently turned these into NULL dates | `unescapedQuoteHandling=STOP_AT_CLOSING_QUOTE`, `try_*` casts, and a `vocab_load_rejects` table: 30 rows rejected and recorded (18 in CONCEPT, 12 in CONCEPT_SYNONYM, out of about 12 million in those two tables), not hidden |
+| 4 | ETL failed on serverless (`CAST_INVALID_INPUT '8302-2'`) | Synthea code columns were inferred as numbers and joined to string vocabulary codes; classic compute cast silently. This also dropped leading zeros (CVX `08` became `8`) | Code and identifier columns are read as strings at ingest |
+| 5 | `unix_timestamp('DRUG_ERA_START_DATE')` in the drug analysis | A string literal, not a column; it returned NULL on classic compute | Column reference |
+| 6 | Type concepts 32827, 32838, 32882 and CDM version concept 756265 not found in `CONCEPT` | The sample vocabulary (Dec 2021) predates the v5.4 Type Concept refresh | Documented; use a current Athena vocabulary. The DQ gate reports it as a warning |

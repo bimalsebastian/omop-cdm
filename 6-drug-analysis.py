@@ -13,8 +13,16 @@
 
 # COMMAND ----------
 
-# MAGIC %sql
-# MAGIC USE omop54;
+# MAGIC %pip install plotly --quiet
+
+# COMMAND ----------
+
+# MAGIC %run ./_config
+
+# COMMAND ----------
+
+spark.sql(f"USE CATALOG {fq(catalog)}")
+spark.sql(f"USE SCHEMA {fq(cdm_schema)}")
 
 # COMMAND ----------
 
@@ -143,7 +151,7 @@
 # MAGIC        AND t.drug_concept_id in ({d1_concept_id},{d2_concept_id})
 # MAGIC """
 # MAGIC 
-# MAGIC df = sql(query).groupBy('age','d_concept_name').count().toPandas()
+# MAGIC df = spark.sql(query).groupBy('age','d_concept_name').count().toPandas()
 # MAGIC fig = px.histogram(df, x="age", y="count", color="d_concept_name",
 # MAGIC                    marginal="box", # or violin, rug
 # MAGIC                    hover_data=df.columns)
@@ -246,7 +254,7 @@
 # MAGIC import pandas as pd
 # MAGIC import plotly.express as px
 # MAGIC 
-# MAGIC df = sql("""
+# MAGIC df = spark.sql("""
 # MAGIC             select drug1,drug2, supp_d1d2,  log(supp_d1d2/sqrt(supp_d1*supp_d2)) as lod_cosine_d1d2, log(supp_d1d2)-log(supp_d1) as lod_d1d2
 # MAGIC             from COPRESCRIBED order by lod_cosine_d1d2 desc
 # MAGIC           """)
@@ -304,7 +312,7 @@
 # MAGIC group by 1,2
 # MAGIC order by 3 desc
 # MAGIC )
-# MAGIC select *, unix_timestamp('DRUG_ERA_START_DATE') from drugs_and_names
+# MAGIC select *, unix_timestamp(DRUG_ERA_START_DATE) from drugs_and_names
 
 # COMMAND ----------
 
@@ -318,7 +326,7 @@
 
 # MAGIC %py
 # MAGIC from pyspark.sql.functions import *
-# MAGIC drugs_and_names=sql("""
+# MAGIC drugs_and_names=spark.sql("""
 # MAGIC 
 # MAGIC select PERSON_ID,c.concept_name as drug_concept_name, DRUG_CONCEPT_ID,DRUG_ERA_START_DATE,DRUG_ERA_END_DATE
 # MAGIC from drug_era
@@ -335,8 +343,8 @@
 # MAGIC get_key_udf = udf(lambda d:get_date_key(d))
 # MAGIC 
 # MAGIC df=drugs_and_names\
-# MAGIC .withColumn('start_key',get_key_udf(unix_timestamp('DRUG_ERA_START_DATE')))\
-# MAGIC .withColumn('end_key',get_key_udf(unix_timestamp('DRUG_ERA_END_DATE')))\
+# MAGIC .withColumn('start_key',get_key_udf(unix_timestamp(col('DRUG_ERA_START_DATE'))))\
+# MAGIC .withColumn('end_key',get_key_udf(unix_timestamp(col('DRUG_ERA_END_DATE'))))\
 # MAGIC .orderBy('DRUG_ERA_START_DATE')\
 # MAGIC .groupBy(['PERSON_ID','start_key','end_key'])\
 # MAGIC .agg(collect_set('drug_concept_name').alias('drug_items'))\
@@ -345,22 +353,22 @@
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC now we use FPGrowth algorithm from `spark.mllib` to find the most frequent patterns. Note that we are using `rdd` api to feed data to the algorithm. In addition to the dataset
+# MAGIC now we use the FPGrowth algorithm from `pyspark.ml.fpm` (the DataFrame API, which also runs on serverless compute) to find the most frequent patterns. In addition to the dataset
 # MAGIC we also need to specify a minimum threshold for a particular pattern to be considered significant. 
 
 # COMMAND ----------
 
 # MAGIC %py
-# MAGIC from pyspark.mllib.fpm import FPGrowth
+# MAGIC from pyspark.ml.fpm import FPGrowth
 # MAGIC 
-# MAGIC transactions = df.rdd.map(lambda row: row['drug_items'].strip().split(','))
-# MAGIC model = FPGrowth.train(transactions, minSupport=0.02, numPartitions=10)
-# MAGIC result = model.freqItemsets().collect()
+# MAGIC transactions = df.select(array_distinct(split(trim(col('drug_items')), ',')).alias('items'))
+# MAGIC model = FPGrowth(itemsCol='items', minSupport=0.02, minConfidence=0.5).fit(transactions)
+# MAGIC result = model.freqItemsets
 
 # COMMAND ----------
 
 # MAGIC %py
-# MAGIC display(spark.createDataFrame(result).orderBy(col('freq').desc()))
+# MAGIC display(result.orderBy(col('freq').desc()))
 
 # COMMAND ----------
 
