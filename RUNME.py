@@ -83,7 +83,7 @@ job_json = {
                 "job_cluster_key": "OMOP_cluster",
                 "libraries": [],
                 "notebook_task": {
-                    "notebook_path": f"2-omop531-cdm-setup"
+                    "notebook_path": f"2-omop54-cdm-setup"
                 },
                 "task_key": "OMOP_04",
                 "description": "",
@@ -111,7 +111,7 @@ job_json = {
                 "job_cluster_key": "OMOP_cluster",
                 "libraries": [],
                 "notebook_task": {
-                    "notebook_path": f"4-omop531-etl-synthea"
+                    "notebook_path": f"4-omop54-etl-synthea"
                 },
                 "task_key": "OMOP_06",
                 "description": "",

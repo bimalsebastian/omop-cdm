@@ -33,7 +33,7 @@
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC USE OMOP531
+# MAGIC USE OMOP54
 
 # COMMAND ----------
 
@@ -191,7 +191,7 @@ createOrReplaceTempView(union(target_cohort_df,outcome_cohort_df),'CHF_cohort')
 # MAGIC "
 # MAGIC 
 # MAGIC sql(as.character(glue("
-# MAGIC   INSERT INTO OMOP531.cohort_definition
+# MAGIC   INSERT INTO OMOP54.cohort_definition
 # MAGIC   select
 # MAGIC   1, 'CHF_cohort', '{targetCohort_Description}', 1, '{target_cohort_query}',1, current_date()
 # MAGIC ")))
@@ -199,7 +199,7 @@ createOrReplaceTempView(union(target_cohort_df,outcome_cohort_df),'CHF_cohort')
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC INSERT INTO OMOP531.cohort
+# MAGIC INSERT INTO OMOP54.cohort
 # MAGIC   Select cohort_definition_id, 
 # MAGIC          subject_id, 
 # MAGIC          cohort_start_date, 
