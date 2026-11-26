@@ -92,8 +92,12 @@ resources:
           depends_on: [{ task_key: vocab_setup }]
           notebook_task:
             notebook_path: ./4-omop54-etl-synthea.sql
-        - task_key: data_quality
+        - task_key: oncology_episodes
           depends_on: [{ task_key: etl_synthea_to_omop }]
+          notebook_task:
+            notebook_path: ./11-omop54-oncology-episodes.sql
+        - task_key: data_quality
+          depends_on: [{ task_key: oncology_episodes }]
           notebook_task:
             notebook_path: ./8-omop54-data-quality.py
         - task_key: metadata_context
@@ -116,6 +120,77 @@ resources:
           depends_on: [{ task_key: etl_synthea_to_omop }]
           notebook_task:
             notebook_path: ./7-sample-omop-queries.sql
+
+    omop_japan_claims_example:
+      name: OMOP CDM v5.4 - synthetic Japanese claims example
+      description: >-
+        Synthetic Japanese claims (CP932 / Shift-JIS, Japanese headers, kanji and kana names, ICD-10 in local
+        formats, Japanese-era dates) -> bronze -> OMOP CDM v5.4 in its own schema, with the same DQX gate,
+        metadata and Genie steps. Requires the main pipeline's CDM schema for the vocabulary.
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: cdm_schema
+          default: omop54_jp
+        - name: bronze_schema
+          default: japan_claims_bronze
+        - name: dq_schema
+          default: omop54_jp_dq
+        - name: meta_schema
+          default: omop54_jp_meta
+        - name: landing_volume
+          default: landing
+        - name: vocab_source_schema
+          default: ${var.cdm_schema}
+        - name: source_profile
+          default: meta/source_profiles/japan_claims.json
+        - name: genie_title
+          default: OMOP CDM v5.4 (synthetic Japanese claims)
+        - name: jp_members
+          default: "3000"
+        - name: fail_on_error
+          default: ${var.fail_on_error}
+        - name: data_origin
+          default: ${var.data_origin}
+        - name: etl_run_id
+          default: "{{job.run_id}}"
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ./00-setup.py
+        - task_key: generate_japan_claims
+          depends_on: [{ task_key: setup }]
+          notebook_task:
+            notebook_path: ./12-japan-claims-generate.py
+        - task_key: ingest_japan_claims
+          depends_on: [{ task_key: generate_japan_claims }]
+          notebook_task:
+            notebook_path: ./13-japan-claims-ingest.py
+        - task_key: cdm_setup
+          depends_on: [{ task_key: ingest_japan_claims }]
+          notebook_task:
+            notebook_path: ./2-omop54-cdm-setup.sql
+        - task_key: vocab_copy
+          depends_on: [{ task_key: cdm_setup }]
+          notebook_task:
+            notebook_path: ./3b-copy-vocabulary.py
+        - task_key: etl_japan_claims_to_omop
+          depends_on: [{ task_key: vocab_copy }]
+          notebook_task:
+            notebook_path: ./14-omop54-etl-japan-claims.sql
+        - task_key: data_quality
+          depends_on: [{ task_key: etl_japan_claims_to_omop }]
+          notebook_task:
+            notebook_path: ./8-omop54-data-quality.py
+        - task_key: metadata_context
+          depends_on: [{ task_key: data_quality }]
+          notebook_task:
+            notebook_path: ./9-omop54-metadata-context.py
+        - task_key: genie_space
+          depends_on: [{ task_key: metadata_context }]
+          notebook_task:
+            notebook_path: ./10-omop54-genie-space.py
 
 targets:
   dev:

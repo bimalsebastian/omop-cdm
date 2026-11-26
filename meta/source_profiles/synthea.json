@@ -1,0 +1,129 @@
+{
+ "source_system_tag": "synthea",
+ "source_dictionary": "meta/source_dictionaries/synthea.json",
+ "vocabulary_notebook": "3-omop-vocab-setup",
+ "provenance": {
+  "person": {
+   "source": "synthea_bronze.patients",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "One row per Synthea patient with a known gender. Gender, race and ethnicity mapped to standard concepts with fixed code lists (8507/8532; 8527/8516/8515; 38003563)."
+  },
+  "observation_period": {
+   "source": "synthea_bronze.encounters",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "One period per person, from the first encounter start to the last encounter stop (period type 32882)."
+  },
+  "visit_occurrence": {
+   "source": "synthea_bronze.encounters",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "Encounters collapsed into visits as in OHDSI ETL-Synthea: inpatient 9201, emergency/urgent care 9203, ambulatory/wellness/outpatient 9202. Type 32827 (EHR encounter record)."
+  },
+  "condition_occurrence": {
+   "source": "synthea_bronze.conditions",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "SNOMED CT diagnosis codes mapped to standard Condition concepts through source_to_standard_vocab_map. Codes without a standard mapping are not loaded (see the unmapped source code worklist). Type 32827."
+  },
+  "measurement": {
+   "source": "synthea_bronze.procedures, synthea_bronze.observations",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "SNOMED procedures in the Measurement domain and LOINC observations mapped to standard concepts; numeric values via try_cast, units mapped to UCUM. Type 32827."
+  },
+  "procedure_occurrence": {
+   "source": "synthea_bronze.procedures",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "SNOMED procedure codes mapped to standard Procedure concepts; procedure_end_date from Synthea STOP (new in CDM v5.4). Type 32827."
+  },
+  "drug_exposure": {
+   "source": "synthea_bronze.medications, synthea_bronze.immunizations, synthea_bronze.conditions",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "RxNorm medications (type 32838, EHR prescription) and CVX immunizations (type 32827) mapped to standard Drug concepts."
+  },
+  "condition_era": {
+   "source": "condition_occurrence",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "Derived with the OHDSI condition era logic (30-day persistence window)."
+  },
+  "drug_era": {
+   "source": "drug_exposure",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "Derived with the OHDSI drug era logic at ingredient level (30-day gap)."
+  },
+  "episode": {
+   "source": "condition_occurrence, drug_era",
+   "notebook": "11-omop54-oncology-episodes",
+   "logic": "Oncology episodes (OHDSI Oncology WG conventions): 32528 Disease First Occurrence per person and cancer site (breast, lung, colon, prostate); 32531 Treatment Regimen from antineoplastic ingredient eras (ATC L01, L02B, L02AE), consecutive identical cycles merged, numbered as lines and parented to the disease episode. Type 32880."
+  },
+  "episode_event": {
+   "source": "episode, condition_occurrence, drug_exposure",
+   "notebook": "11-omop54-oncology-episodes",
+   "logic": "Links disease episodes to their diagnoses (1147127) and treatment regimens to their drug exposures (1147094)."
+  },
+  "cdm_source": {
+   "source": "pipeline",
+   "notebook": "4-omop54-etl-synthea",
+   "logic": "Describes this CDM instance: CDM v5.4, vocabulary version, ETL reference."
+  },
+  "metadata": {
+   "source": "pipeline",
+   "notebook": "2-omop54-cdm-setup",
+   "logic": "Records the OMOP CDM version (5.4, concept 756265)."
+  },
+  "cohort": {
+   "source": "cdm tables",
+   "notebook": "5-CHF-cohort-building",
+   "logic": "Example cohorts (congestive heart failure target and ER visit outcome)."
+  },
+  "cohort_definition": {
+   "source": "cdm tables",
+   "notebook": "5-CHF-cohort-building",
+   "logic": "Example cohort definitions including the SQL used to build them."
+  }
+ },
+ "code_maps": [
+  {
+   "bronze_table": "conditions",
+   "code_column": "CODE",
+   "description_column": "DESCRIPTION",
+   "patient_column": "PATIENT",
+   "source_vocabulary_id": "SNOMED",
+   "mapping": "vocabulary",
+   "target_tables": "condition_occurrence, drug_exposure"
+  },
+  {
+   "bronze_table": "procedures",
+   "code_column": "CODE",
+   "description_column": "DESCRIPTION",
+   "patient_column": "PATIENT",
+   "source_vocabulary_id": "SNOMED",
+   "mapping": "vocabulary",
+   "target_tables": "procedure_occurrence, measurement"
+  },
+  {
+   "bronze_table": "medications",
+   "code_column": "CODE",
+   "description_column": "DESCRIPTION",
+   "patient_column": "PATIENT",
+   "source_vocabulary_id": "RxNorm",
+   "mapping": "vocabulary",
+   "target_tables": "drug_exposure"
+  },
+  {
+   "bronze_table": "immunizations",
+   "code_column": "CODE",
+   "description_column": "DESCRIPTION",
+   "patient_column": "PATIENT",
+   "source_vocabulary_id": "CVX",
+   "mapping": "vocabulary",
+   "target_tables": "drug_exposure"
+  },
+  {
+   "bronze_table": "observations",
+   "code_column": "CODE",
+   "description_column": "DESCRIPTION",
+   "patient_column": "PATIENT",
+   "source_vocabulary_id": "LOINC",
+   "mapping": "vocabulary",
+   "target_tables": "measurement"
+  }
+ ]
+}
