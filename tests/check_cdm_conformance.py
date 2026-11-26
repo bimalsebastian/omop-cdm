@@ -5,8 +5,8 @@ Checks:
   1. The DDL notebook defines exactly the tables and columns (same names, same order) of the
      OHDSI field-level specification for the target CDM version.
   2. Every positional ``INSERT [OVERWRITE|INTO] <cdm table> SELECT ...`` in the ETL notebook
-     has the same number of top-level select items as the target table has columns. Where
-     every select item carries an alias, the aliases must also match the column names in order.
+     has the same number of top-level select items as the target table has columns, every item
+     is named (alias or bare column), and the names match the target columns in order.
   3. No notebook still refers to the old OMOP531 database or to tables removed in v5.4.
 
 Usage:
@@ -151,10 +151,15 @@ def check_inserts(etl_text: str, ddl: dict[str, list[str]]) -> list[str]:
             errors.append(f"{table}: INSERT supplies {len(items)} values, table has {len(cols)} columns")
             continue
         aliases = [alias_of(i) for i in items]
-        if all(aliases):
-            for pos, (a, c) in enumerate(zip(aliases, cols), 1):
-                if a != c:
-                    errors.append(f"{table}: position {pos} is '{a}', expected '{c}'")
+        unnamed = [pos for pos, a in enumerate(aliases, 1) if not a]
+        if unnamed:
+            # Positional inserts must name every value: a column reorder between CDM versions (for example
+            # condition_status_concept_id in v5.4) keeps the count right but silently shifts the data.
+            errors.append(f"{table}: values at positions {unnamed} have no column name (add 'AS <column>')")
+            continue
+        for pos, (a, c) in enumerate(zip(aliases, cols), 1):
+            if a != c:
+                errors.append(f"{table}: position {pos} is '{a}', expected '{c}'")
     return errors
 
 
