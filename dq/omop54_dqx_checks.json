@@ -1,0 +1,7228 @@
+{
+ "cdm_version": "5.4",
+ "generated_by": "tools/generate_dq_checks.py",
+ "thresholds_pct": {
+  "error": 0.0,
+  "warn": 5.0,
+  "standard_concept_completeness": 5.0
+ },
+ "checks": [
+  {
+   "table": "person",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.person_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.gender_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "gender_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.gender_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "gender_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.year_of_birth.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "year_of_birth"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.race_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "race_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.race_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "race_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.ethnicity_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "ethnicity_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.ethnicity_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "ethnicity_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.location_id.fk_location",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "location_id"
+      ],
+      "ref_columns": [
+       "location_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.location"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "person.care_site_id.fk_care_site",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "care_site_id"
+      ],
+      "ref_columns": [
+       "care_site_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.care_site"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.gender_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "gender_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.race_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "race_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.ethnicity_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "ethnicity_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "person",
+   "dqd_check": "plausibleValueLow/High",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "person.year_of_birth.plausible",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "year_of_birth IS NULL OR year_of_birth BETWEEN 1850 AND year(current_date())",
+      "msg": "year_of_birth outside 1850..current year",
+      "columns": [
+       "year_of_birth"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.observation_period_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_period_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.observation_period_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "observation_period_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.observation_period_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_period_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.observation_period_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_period_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation_period.period_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "period_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation_period.period_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "period_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation_period",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation_period.observation_period_end_date.after_observation_period_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "observation_period_end_date IS NULL OR observation_period_start_date IS NULL OR observation_period_end_date >= observation_period_start_date",
+      "msg": "observation_period_end_date is before observation_period_start_date",
+      "columns": [
+       "observation_period_end_date",
+       "observation_period_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_occurrence_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_occurrence_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_occurrence_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_occurrence.care_site_id.fk_care_site",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "care_site_id"
+      ],
+      "ref_columns": [
+       "care_site_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.care_site"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.admitted_from_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "admitted_from_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.discharged_to_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "discharged_to_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_end_date.after_visit_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "visit_end_date IS NULL OR visit_start_date IS NULL OR visit_end_date >= visit_start_date",
+      "msg": "visit_end_date is before visit_start_date",
+      "columns": [
+       "visit_end_date",
+       "visit_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_occurrence",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_occurrence.visit_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "visit_concept_id IS NOT NULL AND visit_concept_id <> 0",
+      "msg": "visit_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "visit_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_detail_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_detail_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_detail_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_detail_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_detail_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.care_site_id.fk_care_site",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "care_site_id"
+      ],
+      "ref_columns": [
+       "care_site_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.care_site"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.admitted_from_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "admitted_from_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.discharged_to_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "discharged_to_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_occurrence_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "visit_occurrence_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "visit_detail.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_end_date.after_visit_detail_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "visit_detail_end_date IS NULL OR visit_detail_start_date IS NULL OR visit_detail_end_date >= visit_detail_start_date",
+      "msg": "visit_detail_end_date is before visit_detail_start_date",
+      "columns": [
+       "visit_detail_end_date",
+       "visit_detail_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "visit_detail",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "visit_detail.visit_detail_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "visit_detail_concept_id IS NOT NULL AND visit_detail_concept_id <> 0",
+      "msg": "visit_detail_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "visit_detail_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_occurrence_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_occurrence_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_occurrence_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "condition_occurrence_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "condition_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "condition_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_status_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "condition_status_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_occurrence.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "condition_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_end_date.after_condition_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "condition_end_date IS NULL OR condition_start_date IS NULL OR condition_end_date >= condition_start_date",
+      "msg": "condition_end_date is before condition_start_date",
+      "columns": [
+       "condition_end_date",
+       "condition_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_occurrence",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_occurrence.condition_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "condition_concept_id IS NOT NULL AND condition_concept_id <> 0",
+      "msg": "condition_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "condition_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.drug_exposure_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_exposure_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.drug_exposure_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "drug_exposure_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.drug_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_exposure.drug_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drug_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.drug_exposure_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_exposure_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.drug_exposure_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_exposure_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.drug_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_exposure.drug_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drug_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_exposure.route_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "route_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_exposure.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_exposure.drug_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drug_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_exposure.drug_exposure_end_date.after_drug_exposure_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "drug_exposure_end_date IS NULL OR drug_exposure_start_date IS NULL OR drug_exposure_end_date >= drug_exposure_start_date",
+      "msg": "drug_exposure_end_date is before drug_exposure_start_date",
+      "columns": [
+       "drug_exposure_end_date",
+       "drug_exposure_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_exposure",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_exposure.drug_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "drug_concept_id IS NOT NULL AND drug_concept_id <> 0",
+      "msg": "drug_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "drug_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_occurrence_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "procedure_occurrence_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_occurrence_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "procedure_occurrence_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "procedure_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "procedure_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "procedure_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "procedure_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "procedure_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "procedure_occurrence.modifier_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "modifier_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "procedure_occurrence.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "procedure_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_end_date.after_procedure_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "procedure_end_date IS NULL OR procedure_date IS NULL OR procedure_end_date >= procedure_date",
+      "msg": "procedure_end_date is before procedure_date",
+      "columns": [
+       "procedure_end_date",
+       "procedure_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "procedure_occurrence",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "procedure_occurrence.procedure_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "procedure_concept_id IS NOT NULL AND procedure_concept_id <> 0",
+      "msg": "procedure_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "procedure_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.device_exposure_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "device_exposure_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.device_exposure_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "device_exposure_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.device_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "device_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.device_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "device_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.device_exposure_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "device_exposure_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.device_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "device_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.device_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "device_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "device_exposure.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.device_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "device_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.unit_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.device_exposure_end_date.after_device_exposure_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "device_exposure_end_date IS NULL OR device_exposure_start_date IS NULL OR device_exposure_end_date >= device_exposure_start_date",
+      "msg": "device_exposure_end_date is before device_exposure_start_date",
+      "columns": [
+       "device_exposure_end_date",
+       "device_exposure_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "device_exposure",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "device_exposure.device_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "device_concept_id IS NOT NULL AND device_concept_id <> 0",
+      "msg": "device_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "device_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.measurement_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "measurement_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.measurement_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "measurement_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.measurement_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "measurement_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.measurement_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "measurement_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.measurement_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "measurement_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.measurement_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "measurement_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.measurement_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "measurement_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.operator_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "operator_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.value_as_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "value_as_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "measurement.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.measurement_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "measurement_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.unit_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.meas_event_field_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "meas_event_field_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "measurement",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "measurement.measurement_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "measurement_concept_id IS NOT NULL AND measurement_concept_id <> 0",
+      "msg": "measurement_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "measurement_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.observation_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.observation_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "observation_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.observation_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.observation_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "observation_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.observation_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.observation_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "observation_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.observation_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "observation_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.value_as_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "value_as_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.qualifier_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "qualifier_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "observation.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.observation_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "observation_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.obs_event_field_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "obs_event_field_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "observation",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "observation.observation_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "observation_concept_id IS NOT NULL AND observation_concept_id <> 0",
+      "msg": "observation_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "observation_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "death",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "death.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "death",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "death.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "death",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "death.death_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "death_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "death",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "death.death_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "death_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "death",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "death.cause_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "cause_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "death",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "death.cause_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "cause_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.note_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.note_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "note_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.note_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.note_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note.note_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "note_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.note_class_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_class_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note.note_class_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "note_class_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.note_text.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_text"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.encoding_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "encoding_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note.encoding_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "encoding_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.language_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "language_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note.language_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "language_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.provider_id.fk_provider",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ],
+      "ref_columns": [
+       "provider_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.provider"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.visit_occurrence_id.fk_visit_occurrence",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_columns": [
+       "visit_occurrence_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_occurrence"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note.visit_detail_id.fk_visit_detail",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "visit_detail_id"
+      ],
+      "ref_columns": [
+       "visit_detail_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.visit_detail"
+     }
+    }
+   }
+  },
+  {
+   "table": "note",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note.note_event_field_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "note_event_field_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note_nlp.note_nlp_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_nlp_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note_nlp.note_nlp_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "note_nlp_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note_nlp.note_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "note_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note_nlp.note_id.fk_note",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "note_id"
+      ],
+      "ref_columns": [
+       "note_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.note"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note_nlp.section_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "section_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note_nlp.lexical_variant.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "lexical_variant"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note_nlp.note_nlp_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "note_nlp_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "note_nlp.note_nlp_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "note_nlp_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "note_nlp",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "note_nlp.nlp_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "nlp_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.specimen_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "specimen_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.specimen_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "specimen_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.specimen_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "specimen_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "specimen.specimen_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "specimen_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.specimen_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "specimen_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "specimen.specimen_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "specimen_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "specimen.specimen_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "specimen_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "specimen.unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "specimen.anatomic_site_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "anatomic_site_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "specimen.disease_status_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "disease_status_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "specimen",
+   "dqd_check": "standardConceptRecordCompleteness",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "specimen.specimen_concept_id.standard_concept_completeness",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "specimen_concept_id IS NOT NULL AND specimen_concept_id <> 0",
+      "msg": "specimen_concept_id is not mapped to a standard concept (0 or NULL)",
+      "columns": [
+       "specimen_concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "fact_relationship.domain_concept_id_1.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "domain_concept_id_1"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "fact_relationship.domain_concept_id_1.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "domain_concept_id_1"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "fact_relationship.fact_id_1.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "fact_id_1"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "fact_relationship.domain_concept_id_2.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "domain_concept_id_2"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "fact_relationship.domain_concept_id_2.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "domain_concept_id_2"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "fact_relationship.fact_id_2.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "fact_id_2"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "fact_relationship.relationship_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "relationship_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "fact_relationship",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "fact_relationship.relationship_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "relationship_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "location",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "location.location_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "location_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "location",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "location.location_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "location_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "location",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "location.country_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "country_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "care_site",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "care_site.care_site_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "care_site_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "care_site",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "care_site.care_site_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "care_site_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "care_site",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "care_site.place_of_service_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "place_of_service_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "care_site",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "care_site.location_id.fk_location",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "location_id"
+      ],
+      "ref_columns": [
+       "location_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.location"
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "provider.provider_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "provider_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "provider.provider_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "provider_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "provider.specialty_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "specialty_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "provider.care_site_id.fk_care_site",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "care_site_id"
+      ],
+      "ref_columns": [
+       "care_site_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.care_site"
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "provider.gender_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "gender_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "provider.specialty_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "specialty_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "provider",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "provider.gender_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "gender_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_plan_period_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "payer_plan_period_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_plan_period_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "payer_plan_period_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "payer_plan_period.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "payer_plan_period.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_plan_period_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "payer_plan_period_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_plan_period_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "payer_plan_period_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "payer_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "payer_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.plan_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "plan_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.plan_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "plan_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.sponsor_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "sponsor_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.sponsor_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "sponsor_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.stop_reason_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "stop_reason_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.stop_reason_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "stop_reason_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "payer_plan_period",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "payer_plan_period.payer_plan_period_end_date.after_payer_plan_period_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "payer_plan_period_end_date IS NULL OR payer_plan_period_start_date IS NULL OR payer_plan_period_end_date >= payer_plan_period_start_date",
+      "msg": "payer_plan_period_end_date is before payer_plan_period_start_date",
+      "columns": [
+       "payer_plan_period_end_date",
+       "payer_plan_period_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cost.cost_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cost_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cost.cost_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "cost_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cost.cost_event_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cost_event_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cost.cost_domain_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cost_domain_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cost.cost_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cost_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cost.cost_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "cost_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cost.currency_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "currency_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cost.revenue_code_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "revenue_code_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "cost",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cost.drg_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drg_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.drug_era_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_era_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.drug_era_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "drug_era_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.drug_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_era.drug_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drug_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.drug_era_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_era_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_era.drug_era_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_era_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_era",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_era.drug_era_end_date.after_drug_era_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "drug_era_end_date IS NULL OR drug_era_start_date IS NULL OR drug_era_end_date >= drug_era_start_date",
+      "msg": "drug_era_end_date is before drug_era_start_date",
+      "columns": [
+       "drug_era_end_date",
+       "drug_era_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.dose_era_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "dose_era_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.dose_era_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "dose_era_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.drug_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "dose_era.drug_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drug_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.unit_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "unit_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "dose_era.unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.dose_value.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "dose_value"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.dose_era_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "dose_era_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "dose_era.dose_era_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "dose_era_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "dose_era",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "dose_era.dose_era_end_date.after_dose_era_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "dose_era_end_date IS NULL OR dose_era_start_date IS NULL OR dose_era_end_date >= dose_era_start_date",
+      "msg": "dose_era_end_date is before dose_era_start_date",
+      "columns": [
+       "dose_era_end_date",
+       "dose_era_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.condition_era_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_era_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.condition_era_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "condition_era_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.condition_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_era.condition_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "condition_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.condition_era_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_era_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "condition_era.condition_era_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "condition_era_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "condition_era",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "condition_era.condition_era_end_date.after_condition_era_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "condition_era_end_date IS NULL OR condition_era_start_date IS NULL OR condition_era_end_date >= condition_era_start_date",
+      "msg": "condition_era_end_date is before condition_era_start_date",
+      "columns": [
+       "condition_era_end_date",
+       "condition_era_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.episode_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.episode_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "episode_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.person_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "person_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.person_id.fk_person",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "person_id"
+      ],
+      "ref_columns": [
+       "person_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.person"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.episode_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "episode.episode_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "episode_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.episode_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.episode_object_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_object_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "episode.episode_object_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "episode_object_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode.episode_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "episode.episode_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "episode_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "episode.episode_source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "episode_source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "episode.episode_end_date.after_episode_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "episode_end_date IS NULL OR episode_start_date IS NULL OR episode_end_date >= episode_start_date",
+      "msg": "episode_end_date is before episode_start_date",
+      "columns": [
+       "episode_end_date",
+       "episode_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "episode_event",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode_event.episode_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode_event",
+   "dqd_check": "isForeignKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode_event.episode_id.fk_episode",
+    "criticality": "error",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "episode_id"
+      ],
+      "ref_columns": [
+       "episode_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.episode"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode_event",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode_event.event_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "event_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode_event",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "episode_event.episode_event_field_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "episode_event_field_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "episode_event",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "episode_event.episode_event_field_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "episode_event_field_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "metadata.metadata_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "metadata_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "metadata.metadata_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "metadata_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "metadata.metadata_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "metadata_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "metadata.metadata_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "metadata_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "metadata.metadata_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "metadata_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "metadata.metadata_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "metadata_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "metadata.name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "name"
+     }
+    }
+   }
+  },
+  {
+   "table": "metadata",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "metadata.value_as_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "value_as_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.cdm_source_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cdm_source_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.cdm_source_abbreviation.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cdm_source_abbreviation"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.cdm_holder.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cdm_holder"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.source_release_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "source_release_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.cdm_release_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cdm_release_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.cdm_version_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cdm_version_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cdm_source.cdm_version_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "cdm_version_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "cdm_source",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cdm_source.vocabulary_version.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "vocabulary_version"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.concept_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "concept_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.concept_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.domain_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "domain_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.vocabulary_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "vocabulary_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.concept_class_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_class_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.concept_code.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_code"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.valid_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept.valid_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept.valid_end_date.after_valid_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "valid_end_date IS NULL OR valid_start_date IS NULL OR valid_end_date >= valid_start_date",
+      "msg": "valid_end_date is before valid_start_date",
+      "columns": [
+       "valid_end_date",
+       "valid_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "vocabulary",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "vocabulary.vocabulary_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "vocabulary_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "vocabulary",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "vocabulary.vocabulary_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "vocabulary_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "vocabulary",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "vocabulary.vocabulary_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "vocabulary_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "vocabulary",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "vocabulary.vocabulary_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "vocabulary_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "domain",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "domain.domain_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "domain_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "domain",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "domain.domain_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "domain_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "domain",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "domain.domain_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "domain_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "domain",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "domain.domain_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "domain_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "domain",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "domain.domain_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "domain_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_class",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_class.concept_class_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_class_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_class",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_class.concept_class_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "concept_class_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_class",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_class.concept_class_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_class_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_class",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_class.concept_class_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_class_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_class",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_class.concept_class_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "concept_class_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_relationship.concept_id_1.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_id_1"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_relationship.concept_id_1.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "concept_id_1"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_relationship.concept_id_2.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_id_2"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_relationship.concept_id_2.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "concept_id_2"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_relationship.relationship_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "relationship_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_relationship.valid_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_relationship.valid_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_relationship",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_relationship.valid_end_date.after_valid_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "valid_end_date IS NULL OR valid_start_date IS NULL OR valid_end_date >= valid_start_date",
+      "msg": "valid_end_date is before valid_start_date",
+      "columns": [
+       "valid_end_date",
+       "valid_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.relationship_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "relationship_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isPrimaryKey",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.relationship_id.is_primary_key",
+    "criticality": "error",
+    "check": {
+     "function": "is_unique",
+     "arguments": {
+      "columns": [
+       "relationship_id"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.relationship_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "relationship_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.is_hierarchical.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "is_hierarchical"
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.defines_ancestry.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "defines_ancestry"
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.reverse_relationship_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "reverse_relationship_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "relationship.relationship_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "relationship_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "relationship",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "relationship.relationship_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "relationship_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_synonym",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_synonym.concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_synonym",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_synonym.concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_synonym",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_synonym.concept_synonym_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "concept_synonym_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_synonym",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_synonym.language_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "language_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_synonym",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_synonym.language_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "language_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_ancestor",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_ancestor.ancestor_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "ancestor_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_ancestor",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_ancestor.ancestor_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "ancestor_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_ancestor",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_ancestor.descendant_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "descendant_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_ancestor",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "concept_ancestor.descendant_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "descendant_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_ancestor",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_ancestor.min_levels_of_separation.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "min_levels_of_separation"
+     }
+    }
+   }
+  },
+  {
+   "table": "concept_ancestor",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "concept_ancestor.max_levels_of_separation.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "max_levels_of_separation"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.source_code.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "source_code"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.source_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "source_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "source_to_concept_map.source_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "source_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.source_vocabulary_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "source_vocabulary_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.target_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "target_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "source_to_concept_map.target_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "target_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.target_vocabulary_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "target_vocabulary_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.valid_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "source_to_concept_map.valid_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "source_to_concept_map",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "source_to_concept_map.valid_end_date.after_valid_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "valid_end_date IS NULL OR valid_start_date IS NULL OR valid_end_date >= valid_start_date",
+      "msg": "valid_end_date is before valid_start_date",
+      "columns": [
+       "valid_end_date",
+       "valid_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_strength.drug_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "drug_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_strength.drug_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "drug_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_strength.ingredient_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "ingredient_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_strength.ingredient_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "ingredient_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_strength.amount_unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "amount_unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_strength.numerator_unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "numerator_unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_strength.denominator_unit_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "denominator_unit_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_strength.valid_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "drug_strength.valid_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "valid_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "drug_strength",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "drug_strength.valid_end_date.after_valid_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "valid_end_date IS NULL OR valid_start_date IS NULL OR valid_end_date >= valid_start_date",
+      "msg": "valid_end_date is before valid_start_date",
+      "columns": [
+       "valid_end_date",
+       "valid_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort.cohort_definition_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cohort_definition_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort.subject_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "subject_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort.cohort_start_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cohort_start_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort.cohort_end_date.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cohort_end_date"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort",
+   "dqd_check": "plausibleTemporalAfter",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cohort.cohort_end_date.after_cohort_start_date",
+    "criticality": "warn",
+    "check": {
+     "function": "sql_expression",
+     "arguments": {
+      "expression": "cohort_end_date IS NULL OR cohort_start_date IS NULL OR cohort_end_date >= cohort_start_date",
+      "msg": "cohort_end_date is before cohort_start_date",
+      "columns": [
+       "cohort_end_date",
+       "cohort_start_date"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort_definition",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort_definition.cohort_definition_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cohort_definition_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort_definition",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort_definition.cohort_definition_name.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "cohort_definition_name"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort_definition",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort_definition.definition_type_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "definition_type_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort_definition",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cohort_definition.definition_type_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "definition_type_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort_definition",
+   "dqd_check": "isRequired",
+   "threshold_pct": 0.0,
+   "dqx": {
+    "name": "cohort_definition.subject_concept_id.is_required",
+    "criticality": "error",
+    "check": {
+     "function": "is_not_null",
+     "arguments": {
+      "column": "subject_concept_id"
+     }
+    }
+   }
+  },
+  {
+   "table": "cohort_definition",
+   "dqd_check": "fkConcept",
+   "threshold_pct": 5.0,
+   "dqx": {
+    "name": "cohort_definition.subject_concept_id.fk_concept",
+    "criticality": "warn",
+    "check": {
+     "function": "foreign_key",
+     "arguments": {
+      "columns": [
+       "subject_concept_id"
+      ],
+      "ref_columns": [
+       "concept_id"
+      ],
+      "ref_table": "{catalog}.{cdm_schema}.concept"
+     }
+    }
+   }
+  }
+ ]
+}
