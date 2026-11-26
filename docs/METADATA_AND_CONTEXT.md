@@ -48,6 +48,9 @@ This accelerator treats producing that context as part of the ETL, not a documen
 
 ## Using this for a mapping factory
 
+Everything source-specific lives in a **source profile** (`meta/source_profiles/<source>.json`): the data dictionary to apply, the provenance of each CDM table (source, notebook, mapping logic), and the code maps (source table, code and description columns, OMOP vocabulary or `SOURCE_TO_CONCEPT_MAP`, filter such as excluding suspected diagnoses). `9-omop54-metadata-context` reads the profile, so the same notebook documents a Synthea CDM and a Japanese claims CDM. The Japanese example also shows that the context keeps the source language: Japanese headers are named in the bronze column comments, and Japanese disease and drug names appear in the source values and in the mapping worklist.
+
+
 The same mechanisms apply to each new vendor feed (claims, EHR or registry):
 
 - **Per source:** load the vendor data dictionary as a source dictionary (#12), and record the mapping specification per target table in the provenance registry (#3, #4).
@@ -73,3 +76,17 @@ Two lessons from testing:
 
 - **Metadata writes on the same table must be sequential.** Comments, column comments and table properties are Delta metadata commits. Running them in parallel on one table lost writes silently (concurrent modification). The notebook now groups statements per table, retries conflicts, and fails the task if any statement still fails, so incomplete context cannot pass unnoticed.
 - **Tag keys need to fit the organisation's governed taxonomy.** See #5.
+
+## Verified with the synthetic Japanese claims example
+
+| Item | Result |
+|---|---|
+| Encoding | CP932 files decoded with `windows-31j`; Japanese headers renamed from the source dictionary |
+| Normalisation | Full-width ICD-10 (`Ｅ１１９` to `E11.9`, `Ｉ５０-` to `I50`), half-width katakana (`ﾛｷｿﾌﾟﾛﾌｪﾝ` to `ロキソプロフェン`), Japanese-era dates (`R030418` to 2021-04-18) |
+| Coverage | Diagnoses (ICD-10): 93.48% of records; drugs (local codes through `SOURCE_TO_CONCEPT_MAP`): 84.44% |
+| Worklist (in Japanese) | ロキソプロフェンNa錠60mg (2,507 records, no ATC code), レバミピド錠100mg (1,881, no ingredient in the vocabulary), 肩こり (1,778, no ICD-10 code on the claim), ツムラ葛根湯エキス顆粒 (667, Kampo) |
+| Bronze context | Bilingual column comments that name the Japanese source header and the OMOP target, for example `診療開始日: … Japanese era form (R050412 = 令和5年4月12日). Source column: 診療開始日. Maps to OMOP condition_occurrence.condition_start_date.` |
+| Genie, asked in Japanese | 「2型糖尿病の患者は何人いますか？性別ごとに」 answered in Japanese with the concept hierarchy: 男性 227人, 女性 214人 (matches SQL). 「標準コンセプトにマッピングされていない医薬品は？」 listed the three unmapped drugs with counts |
+| Curation loop | 「肩こりの患者は何人いますか？」 first returned 0, because Genie searched standard concepts and 肩こり exists only as source text. Adding a source-value rule and one example to the Japanese source profile fixed it: 255 patients, 1,778 records (matches the worklist) |
+
+The last row shows why the context layer is part of the pipeline: a gap found by asking a question was fixed in the source profile, versioned with the code, and applied on the next run, with no change to the data.

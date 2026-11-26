@@ -185,6 +185,10 @@ def main() -> int:
             errors.append(f"DDL: table {t} is not in the CDM v{v} spec")
 
     errors += [f"ETL: {e}" for e in check_inserts(etl_nb.read_text(encoding="utf-8"), ddl)]
+    for extra in sorted(REPO.glob(f"*-omop{tag}-*.sql")):
+        if extra.name in (ddl_nb.name, etl_nb.name):
+            continue
+        errors += [f"{extra.name}: {e}" for e in check_inserts(extra.read_text(encoding="utf-8"), ddl)]
 
     for nb in sorted(REPO.glob("*.sql")) + sorted(REPO.glob("*.py")) + sorted(REPO.glob("*.r")):
         text = code_cells(nb.read_text(encoding="utf-8", errors="replace"))

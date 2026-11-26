@@ -19,6 +19,7 @@
 dbutils.widgets.dropdown("create_genie_space", "true", ["true", "false"], "10 create_genie_space")
 dbutils.widgets.text("genie_warehouse_id", "", "11 genie_warehouse_id")
 dbutils.widgets.text("genie_title", "OMOP CDM v5.4 (Synthea synthetic data)", "12 genie_title")
+dbutils.widgets.text("source_profile", "meta/source_profiles/synthea.json", "13 source_profile")
 if dbutils.widgets.get("create_genie_space") != "true":
     dbutils.notebook.exit("skipped")
 
@@ -47,7 +48,8 @@ M = lambda t: f"{catalog}.{meta_schema}.{t}"
 ID = lambda: uuid4().hex
 
 CORE_TABLES = ["person", "observation_period", "visit_occurrence", "condition_occurrence", "drug_exposure",
-               "procedure_occurrence", "measurement", "condition_era", "drug_era", "concept", "concept_ancestor"]
+               "procedure_occurrence", "measurement", "condition_era", "drug_era", "episode", "episode_event",
+               "concept", "concept_ancestor"]
 METRIC_VIEWS = [M("mv_patient_population"), M("mv_condition_occurrence"), M("mv_source_code_mapping_coverage")]
 METRIC_VIEWS = [mv for mv in METRIC_VIEWS if spark.catalog.tableExists(mv)]
 
@@ -57,7 +59,7 @@ fields = list(csv.DictReader(io.StringIO(read_repo_file(f"tools/ohdsi_cdm_v{CDM_
 PRIMARY_CONCEPT = {"visit_occurrence": "visit_concept_id", "condition_occurrence": "condition_concept_id",
                    "drug_exposure": "drug_concept_id", "procedure_occurrence": "procedure_concept_id",
                    "measurement": "measurement_concept_id", "condition_era": "condition_concept_id",
-                   "drug_era": "drug_concept_id", "person": "gender_concept_id"}
+                   "drug_era": "drug_concept_id", "person": "gender_concept_id", "episode": "episode_object_concept_id"}
 join_specs = []
 for r in fields:
     t, c = r["cdmTableName"].strip().lower(), r["cdmFieldName"].strip().lower()
@@ -66,7 +68,7 @@ for r in fields:
         continue
     if rt == "concept" and PRIMARY_CONCEPT.get(t) != c:
         continue
-    if rt not in ("person", "visit_occurrence", "concept"):
+    if rt not in ("person", "visit_occurrence", "concept", "episode"):
         continue
     join_specs.append({
         "id": ID(),
@@ -84,6 +86,8 @@ INSTRUCTIONS = f"""This space answers questions about patients and their clinica
 - Age at an event = year(event date) - person.year_of_birth. Visits: 9201 inpatient, 9202 outpatient, 9203 emergency room.
 - Prefer the metric views (mv_patient_population, mv_condition_occurrence) for patient population and condition prevalence questions.
 - Mapping coverage and the unmapped code worklist are in {catalog}.{meta_schema}.source_code_mapping_coverage and unmapped_source_codes.
+- Oncology (CDM v5.4 EPISODE): episode_concept_id 32528 = disease episode (one per person and cancer site; episode_object_concept_id = site concept, episode_source_value = site label); 32531 = treatment regimen (episode_source_value = ingredients, episode_number = line of therapy, episode_parent_id = the disease episode). These episode concepts may be missing from older vocabularies, so use the ids and source values rather than joining their names.
+- Source values keep the original source wording, for example Japanese disease or drug names after ' | ' in condition_source_value and drug_source_value. Users may ask in Japanese: match Japanese terms with ILIKE on the source value, or map them to the standard concept and answer with the standard English name as well.
 - State the filters and concept ids used in every answer."""
 
 EXAMPLES = [
@@ -95,9 +99,19 @@ EXAMPLES = [
      f"SELECT c.concept_name AS condition, COUNT(DISTINCT co.person_id) AS patients\nFROM {T('condition_occurrence')} co\nJOIN {T('concept')} c ON co.condition_concept_id = c.concept_id\nWHERE co.condition_concept_id <> 0\nGROUP BY c.concept_name\nORDER BY patients DESC\nLIMIT 10"),
     ("How many emergency room visits were there per year?",
      f"SELECT year(visit_start_date) AS year, COUNT(*) AS er_visits, COUNT(DISTINCT person_id) AS patients\nFROM {T('visit_occurrence')}\nWHERE visit_concept_id = 9203\nGROUP BY year(visit_start_date)\nORDER BY year"),
+    ("Which first-line treatment regimens did lung cancer patients receive?",
+     f"SELECT r.episode_source_value AS first_line_regimen, COUNT(DISTINCT r.person_id) AS patients\nFROM {T('episode')} r\nJOIN {T('episode')} d ON d.episode_id = r.episode_parent_id\nWHERE r.episode_concept_id = 32531 AND r.episode_number = 1 AND d.episode_source_value = 'Lung cancer'\nGROUP BY r.episode_source_value\nORDER BY patients DESC"),
     ("What share of source records is mapped to a standard concept, by vocabulary?",
      f"SELECT source_table, source_vocabulary_id, records, records_with_standard_concept, standard_concept_pct, unmapped_codes\nFROM {M('source_code_mapping_coverage')}\nORDER BY standard_concept_pct"),
 ]
+
+# Source-specific curation from the source profile (for example Japanese source-value search rules)
+profile = json.loads(read_repo_file(dbutils.widgets.get("source_profile").strip()))
+profile_genie = profile.get("genie", {})
+if profile_genie.get("instructions"):
+    INSTRUCTIONS += "\n- " + profile_genie["instructions"]
+for ex in profile_genie.get("examples", []):
+    EXAMPLES.append((ex["question"], ex["sql"].replace("{cdm}", f"{catalog}.{cdm_schema}")))
 
 serialized = {
     "version": 2,

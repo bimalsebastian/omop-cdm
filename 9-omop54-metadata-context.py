@@ -30,10 +30,10 @@
 
 dbutils.widgets.text("etl_run_id", "", "11 etl_run_id")
 dbutils.widgets.dropdown("data_origin", "synthetic", ["synthetic", "real_world_data", "test"], "12 data_origin")
-dbutils.widgets.text("source_dictionary", "meta/source_dictionaries/synthea.json", "13 source_dictionary")
+dbutils.widgets.text("source_profile", "meta/source_profiles/synthea.json", "13 source_profile")
 etl_run_id = dbutils.widgets.get("etl_run_id").strip() or "interactive"
 data_origin = dbutils.widgets.get("data_origin")
-source_dictionary_file = dbutils.widgets.get("source_dictionary").strip()
+source_profile_file = dbutils.widgets.get("source_profile").strip()
 
 # COMMAND ----------
 
@@ -116,26 +116,15 @@ print(f"OHDSI CDM v{CDM_VERSION} spec: {len(spec)} tables, {len(field_rows)} col
 
 # COMMAND ----------
 
-ETL = "4-omop54-etl-synthea"
-VOCAB = "3-omop-vocab-setup"
-ETL_PROVENANCE = {
-    "person": ("synthea_bronze.patients", ETL, "One row per Synthea patient with a known gender. Gender, race and ethnicity mapped to standard concepts with fixed code lists (8507/8532; 8527/8516/8515; 38003563)."),
-    "observation_period": ("synthea_bronze.encounters", ETL, "One period per person, from the first encounter start to the last encounter stop (period type 32882)."),
-    "visit_occurrence": ("synthea_bronze.encounters", ETL, "Encounters collapsed into visits as in OHDSI ETL-Synthea: inpatient 9201, emergency/urgent care 9203, ambulatory/wellness/outpatient 9202. Type 32827 (EHR encounter record)."),
-    "condition_occurrence": ("synthea_bronze.conditions", ETL, "SNOMED CT diagnosis codes mapped to standard Condition concepts through source_to_standard_vocab_map. Codes without a standard mapping are not loaded (see the unmapped source code worklist). Type 32827."),
-    "measurement": ("synthea_bronze.procedures, synthea_bronze.observations", ETL, "SNOMED procedures in the Measurement domain and LOINC observations mapped to standard concepts; numeric values via try_cast, units mapped to UCUM. Type 32827."),
-    "procedure_occurrence": ("synthea_bronze.procedures", ETL, "SNOMED procedure codes mapped to standard Procedure concepts; procedure_end_date from Synthea STOP (new in CDM v5.4). Type 32827."),
-    "drug_exposure": ("synthea_bronze.medications, synthea_bronze.immunizations, synthea_bronze.conditions", ETL, "RxNorm medications (type 32838, EHR prescription) and CVX immunizations (type 32827) mapped to standard Drug concepts."),
-    "condition_era": ("condition_occurrence", ETL, "Derived with the OHDSI condition era logic (30-day persistence window)."),
-    "drug_era": ("drug_exposure", ETL, "Derived with the OHDSI drug era logic at ingredient level (30-day gap)."),
-    "cdm_source": ("pipeline", ETL, "Describes this CDM instance: CDM v5.4, vocabulary version, ETL reference."),
-    "metadata": ("pipeline", "2-omop54-cdm-setup", "Records the OMOP CDM version (5.4, concept 756265)."),
-    "cohort": ("cdm tables", "5-CHF-cohort-building", "Example cohorts (congestive heart failure target and ER visit outcome)."),
-    "cohort_definition": ("cdm tables", "5-CHF-cohort-building", "Example cohort definitions including the SQL used to build them."),
-}
+# The source profile describes one source feed: its data dictionary, what the pipeline did to populate each CDM
+# table, and how source codes map to OMOP. Onboarding a new feed means writing a profile, not changing this notebook.
+profile = json.loads(read_repo_file(source_profile_file))
+ETL_PROVENANCE = {t: (v["source"], v["notebook"], v["logic"]) for t, v in profile["provenance"].items()}
 VOCAB_TABLES = {"concept", "vocabulary", "domain", "concept_class", "concept_relationship", "relationship", "concept_synonym", "concept_ancestor", "drug_strength"}
 for t in VOCAB_TABLES:
-    ETL_PROVENANCE[t] = ("OMOP vocabulary files in the landing volume (Athena extract)", VOCAB, f"Loaded from the vocabulary CSV; rows that could not be parsed are listed in {dq_schema}.vocab_load_rejects.")
+    ETL_PROVENANCE.setdefault(t, ("OMOP vocabulary (Athena)", profile.get("vocabulary_notebook", "3-omop-vocab-setup"),
+                                  f"Standardized vocabulary; rows that could not be parsed at load time are listed in the vocab_load_rejects table of the data quality schema."))
+print(f"Source profile {source_profile_file}: {profile['source_system_tag']}, provenance for {len(profile['provenance'])} tables, {len(profile['code_maps'])} code maps")
 
 # COMMAND ----------
 
@@ -387,7 +376,7 @@ print(f"Labelled {len(existing - set(spec))} non-CDM tables in {cdm_schema}: {so
 
 # COMMAND ----------
 
-source_dict = json.loads(read_repo_file(source_dictionary_file))
+source_dict = json.loads(read_repo_file(profile["source_dictionary"]))
 
 src_statements = []
 for t, tdef in source_dict["tables"].items():
@@ -396,12 +385,14 @@ for t, tdef in source_dict["tables"].items():
         continue
     cols = {c.lower(): c for c in spark.table(full).columns}
     src_statements.append(f"COMMENT ON TABLE {full} IS {lit(tdef['description'] + ' Source: ' + source_dict['source_system'] + '.')}")
-    src_statements.append(f"ALTER TABLE {full} SET TAGS ({lit(TAG_KEYS['layer'])} = 'bronze', {lit(TAG_KEYS['source_system'])} = 'synthea', {lit(TAG_KEYS['data_origin'])} = {lit(data_origin)})")
+    src_statements.append(f"ALTER TABLE {full} SET TAGS ({lit(TAG_KEYS['layer'])} = 'bronze', {lit(TAG_KEYS['source_system'])} = {lit(profile['source_system_tag'])}, {lit(TAG_KEYS['data_origin'])} = {lit(data_origin)})")
     for c, cdef in tdef["columns"].items():
-        actual = cols.get(c.lower())
+        bronze_name = cdef.get("name", c)          # the dictionary may rename source headers (for example Japanese)
+        actual = cols.get(bronze_name.lower())
         if not actual:
             continue
-        text = cdef["description"] + (f" Maps to OMOP {cdef['maps_to']}." if cdef.get("maps_to") else "")
+        header_note = f" Source column: {c}." if bronze_name != c else ""
+        text = cdef["description"] + header_note + (f" Maps to OMOP {cdef['maps_to']}." if cdef.get("maps_to") else "")
         src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{actual}` COMMENT {lit(text)}")
         if cdef.get("phi_risk"):
             src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{actual}` SET TAGS ({lit(TAG_KEYS['phi_risk'])} = {lit(cdef['phi_risk'])})")
@@ -456,37 +447,37 @@ display(spark.table(dictionary).where("table_rows > 0 AND is_required AND fill_p
 
 # COMMAND ----------
 
-SOURCE_CODE_MAPS = [
-    # (bronze table, code column, description column, OMOP source vocabulary, target CDM tables)
-    ("conditions", "CODE", "DESCRIPTION", "SNOMED", "condition_occurrence, drug_exposure"),
-    ("procedures", "CODE", "DESCRIPTION", "SNOMED", "procedure_occurrence, measurement"),
-    ("medications", "CODE", "DESCRIPTION", "RxNorm", "drug_exposure"),
-    ("immunizations", "CODE", "DESCRIPTION", "CVX", "drug_exposure"),
-    ("observations", "CODE", "DESCRIPTION", "LOINC", "measurement"),
-]
 stsvm = spark.table(fq(catalog, cdm_schema, "source_to_standard_vocab_map")).where(
     "target_standard_concept = 'S' AND (target_invalid_reason IS NULL OR target_invalid_reason = '')"
 ).select(F.col("source_code").cast("string").alias("code"), "source_vocabulary_id").distinct()
+stcm = spark.table(fq(catalog, cdm_schema, "source_to_concept_map")).where(
+    "target_concept_id <> 0 AND (invalid_reason IS NULL OR invalid_reason = '')"
+).select(F.col("source_code").cast("string").alias("code"), "source_vocabulary_id").distinct()
 
 coverage, worklists = [], []
-for table, code_col, desc_col, vocab, targets in SOURCE_CODE_MAPS:
-    src = spark.table(fq(catalog, bronze_schema, table)).select(
-        F.col(f"`{code_col}`").cast("string").alias("code"), F.col(f"`{desc_col}`").alias("description"), F.col("PATIENT").alias("patient"))
-    mapped = stsvm.where(F.col("source_vocabulary_id") == vocab).select("code", F.lit(True).alias("has_standard"))
+for cm in profile["code_maps"]:
+    table, vocab, targets = cm["bronze_table"], cm["source_vocabulary_id"], cm["target_tables"]
+    src = spark.table(fq(catalog, bronze_schema, table))
+    if cm.get("filter"):
+        src = src.where(cm["filter"])
+    src = src.select(F.col(f"`{cm['code_column']}`").cast("string").alias("code"),
+                     F.col(f"`{cm['description_column']}`").alias("description"),
+                     F.col(f"`{cm['patient_column']}`").alias("patient"))
+    lookup = stcm if cm.get("mapping") == "source_to_concept_map" else stsvm
+    mapped = lookup.where(F.col("source_vocabulary_id") == vocab).select("code", F.lit(True).alias("has_standard"))
     joined = src.join(mapped, "code", "left")
     coverage.append(joined.agg(
         F.lit(table).alias("source_table"), F.lit(vocab).alias("source_vocabulary_id"), F.lit(targets).alias("target_tables"),
         F.countDistinct("code").alias("distinct_codes"),
-        F.countDistinct(F.when(F.col("has_standard").isNull(), F.col("code"))).alias("unmapped_codes"),
+        F.countDistinct(F.when(F.col("has_standard").isNull(), F.coalesce(F.col("code"), F.lit("(no code)")))).alias("unmapped_codes"),
         F.count(F.lit(1)).alias("records"),
         F.sum(F.when(F.col("has_standard"), 1).otherwise(0)).alias("records_with_standard_concept"),
     ))
     worklists.append(
-        joined.where(F.col("has_standard").isNull()).groupBy("code").agg(
-            F.first("description", ignorenulls=True).alias("source_description"),
+        joined.where(F.col("has_standard").isNull()).groupBy("code", "description").agg(
             F.count(F.lit(1)).alias("n_records"), F.countDistinct("patient").alias("n_persons_raw"))
         .select(F.lit(table).alias("source_table"), F.lit(vocab).alias("source_vocabulary_id"), F.col("code").alias("source_code"),
-                "source_description", "n_records",
+                F.col("description").alias("source_description"), "n_records",
                 F.when(F.col("n_persons_raw") >= 11, F.col("n_persons_raw")).alias("n_persons"),
                 (F.col("n_persons_raw") < 11).alias("small_cell_suppressed"))
     )

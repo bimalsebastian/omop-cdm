@@ -45,10 +45,21 @@ In this solution accelerator, we provide a few examples to show how the lakehous
 | `8-omop54-data-quality` | `data_quality` | DQX data quality gate with 402 checks generated from the OHDSI spec (DQD categories) |
 | `9-omop54-metadata-context` | `metadata_context` | Writes ETL-contributed metadata and context back to Unity Catalog (see [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md)) |
 | `10-omop54-genie-space` | `genie_space` | Creates or updates a Genie space over the CDM using that context |
+| `11-omop54-oncology-episodes` | `oncology_episodes` | CDM v5.4 oncology `EPISODE` / `EPISODE_EVENT`: disease episodes per cancer site and treatment regimens (lines of therapy), OHDSI Oncology WG conventions |
 | `5-CHF-cohort-building` | `cohort_chf` | Chronic heart failure cohort and ER visit incidence (Python; was R) |
 | `6-drug-analysis` | `drug_analysis` | Drug usage trends and FP-Growth drug co-occurrence (`pyspark.ml`) |
 | `7-sample-omop-queries` | `sample_queries` | Sample OHDSI SQL queries |
 | `RUNME` | (legacy) | The original classic-cluster job definition. Use the bundle below instead |
+
+**Japanese claims example** (second job, `omop_japan_claims_example`; needs the main pipeline's CDM for the vocabulary):
+
+| Notebook | Job task | What it does |
+|---|---|---|
+| `12-japan-claims-generate` | `generate_japan_claims` | Generates a synthetic Japanese claims extract: CP932 (Shift-JIS) files with Japanese headers, kanji and kana names, ICD-10 in local formats, Japanese-era dates, suspected diagnoses, Kampo drugs |
+| `13-japan-claims-ingest` | `ingest_japan_claims` | Reads CP932, renames Japanese headers from the source dictionary, NFKC-normalises codes and names, converts ICD-10 to the OMOP format and parses Japanese-era dates |
+| `3b-copy-vocabulary` | `vocab_copy` | Fills the vocabulary tables from an already-loaded CDM schema |
+| `14-omop54-etl-japan-claims` | `etl_japan_claims_to_omop` | Japanese claims to OMOP CDM v5.4 following the OHDSI JMDC conventions; local drug mappings in `SOURCE_TO_CONCEPT_MAP` |
+| `8`, `9`, `10` | `data_quality`, `metadata_context`, `genie_space` | The same DQ gate, metadata and Genie steps, driven by `meta/source_profiles/japan_claims.json` |
 
 ### What's new in OMOP CDM v5.4
 This accelerator now targets **OMOP CDM v5.4** (previously v5.3.1). Compared with v5.3.1, v5.4 adds native support for episode-based analysis such as oncology, links between related records, and a set of new and renamed fields. Source: [OHDSI, Changes v5.3 → v5.4](https://ohdsi.github.io/CommonDataModel/cdm54Changes.html). OHDSI's summary is 3 tables added, 1 removed, 8 fields renamed and 21 fields added.
@@ -94,6 +105,10 @@ OHDSI released CDM v5.5 in August 2026. It builds on v5.4, and `tools/generate_c
 - **Databricks Asset Bundle.** `databricks.yml` defines the whole pipeline as one job with parameters (see *Running the accelerator* below).
 - **DQX data quality gate.** `8-omop54-data-quality` runs DQX checks generated from the OHDSI spec by `tools/generate_dq_checks.py`, in the OHDSI Data Quality Dashboard categories, and writes results history and quarantine tables. Set `fail_on_error=true` to block a release.
 - **ETL-contributed metadata and context.** `9-omop54-metadata-context` writes provenance, live statistics, DQ status, tags (including PHI risk), a data dictionary, mapping coverage, an unmapped source code worklist and metric views back to Unity Catalog. `10-omop54-genie-space` builds a Genie space on top. See [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md).
+
+- **Oncology episodes.** `11-omop54-oncology-episodes` populates the new v5.4 `EPISODE` and `EPISODE_EVENT` tables: disease episodes (32528) per person and cancer site and treatment regimens (32531) with lines of therapy, linked to their diagnoses and drug exposures.
+- **Source profiles.** A source profile (`meta/source_profiles/*.json`) describes each feed: its data dictionary, the provenance of each CDM table and how source codes map to OMOP. Adding a feed means adding a profile and a dictionary; the metadata, coverage and worklist steps stay the same.
+- **Japanese claims example.** A second job runs a synthetic Japanese claims feed through the same pipeline into its own CDM schema (see the table above).
 
 **Status:** tested end to end on a serverless, Unity Catalog workspace with a 10% patient sample (about 9K patients): all 13 job tasks pass, the DQX gate reports no error-level failures in the clinical tables, and the Genie space answers OMOP questions correctly (for example, type 2 diabetes including all subtypes via `CONCEPT_ANCESTOR`). `EPISODE` and `EPISODE_EVENT` are created but not yet populated by the Synthea ETL; an oncology episode example is the next planned addition (see `UPGRADE_CDM_V54.md`).
 
