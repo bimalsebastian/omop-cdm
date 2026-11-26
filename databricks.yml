@@ -32,19 +32,38 @@ variables:
     description: Fail the job when an error-level data quality check fails
     default: "false"
   meta_schema:
-    description: Schema for metadata and context (data dictionary, profiles, mapping coverage and worklist, metric views)
+    description: Schema for metadata and context (data dictionary, profiles, mapping coverage and worklist, metric views, key maps, mapping review)
     default: omop54_meta
+  stage_schema:
+    description: Schema for the STEM staging tables written by the generic loader
+    default: omop54_stage
+  cdm_mode:
+    description: "rebuild: recreate the CDM schema and reload the vocabulary, then load. incremental: merge into the existing CDM"
+    default: rebuild
   data_origin:
     description: "Tag written on every table: synthetic, real_world_data or test"
     default: synthetic
+  llm_endpoint:
+    description: >-
+      Chat model serving endpoint used by 30-mapping-candidates to propose terms (any foundation model or external
+      model endpoint, for example one routed through an enterprise API gateway). Empty = lexical matching only.
+    default: databricks-claude-sonnet-5-5
+  phi_group:
+    description: Account group whose members see unmasked PHI (40-privacy-enforcement)
+    default: omop_phi_readers
+  warehouse_id:
+    description: SQL warehouse for the mapping review app
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 resources:
   jobs:
     omop_cdm_pipeline:
       name: OMOP CDM v5.4 accelerator
       description: >-
-        Synthea synthetic EHR -> bronze -> OMOP CDM v5.4 (Unity Catalog) with vocabulary, ETL,
-        DQX data quality gate and example analyses. Runs on serverless compute.
+        Synthea synthetic EHR -> config-driven ingest -> bronze -> stage SQL + generic STEM loader (persistent ids,
+        domain routing, MERGE) -> OMOP CDM v5.4 (Unity Catalog), with eras, oncology episodes, DQX data quality gate,
+        metadata and context, Genie and example analyses. cdm_mode=rebuild|incremental. Runs on serverless compute.
       max_concurrent_runs: 1
       parameters:
         - name: catalog
@@ -63,6 +82,16 @@ resources:
           default: ${var.fail_on_error}
         - name: meta_schema
           default: ${var.meta_schema}
+        - name: stage_schema
+          default: ${var.stage_schema}
+        - name: cdm_mode
+          default: ${var.cdm_mode}
+        - name: source_profile
+          default: meta/source_profiles/synthea.json
+        - name: llm_endpoint
+          default: ${var.llm_endpoint}
+        - name: phi_group
+          default: ${var.phi_group}
         - name: data_origin
           default: ${var.data_origin}
         - name: etl_run_id
@@ -76,24 +105,35 @@ resources:
           notebook_task:
             notebook_path: ./01-download-data.py
           timeout_seconds: 7200
-        - task_key: ingest_synthea
+        - task_key: ingest
           depends_on: [{ task_key: download_data }]
           notebook_task:
-            notebook_path: ./1-data-ingest.py
+            notebook_path: ./15-ingest-from-dictionary.py
+        - task_key: is_rebuild
+          depends_on: [{ task_key: ingest }]
+          condition_task:
+            op: EQUAL_TO
+            left: "{{job.parameters.cdm_mode}}"
+            right: rebuild
         - task_key: cdm_setup
-          depends_on: [{ task_key: ingest_synthea }]
+          depends_on: [{ task_key: is_rebuild, outcome: "true" }]
           notebook_task:
             notebook_path: ./2-omop54-cdm-setup.sql
         - task_key: vocab_setup
           depends_on: [{ task_key: cdm_setup }]
           notebook_task:
             notebook_path: ./3-omop-vocab-setup.sql
-        - task_key: etl_synthea_to_omop
-          depends_on: [{ task_key: vocab_setup }]
+        - task_key: load
+          depends_on: [{ task_key: vocab_setup }, { task_key: is_rebuild, outcome: "false" }]
+          run_if: NONE_FAILED
           notebook_task:
-            notebook_path: ./4-omop54-etl-synthea.sql
+            notebook_path: ./20-omop54-load.py
+        - task_key: derive_eras
+          depends_on: [{ task_key: load }]
+          notebook_task:
+            notebook_path: ./22-omop54-derive-eras.sql
         - task_key: oncology_episodes
-          depends_on: [{ task_key: etl_synthea_to_omop }]
+          depends_on: [{ task_key: derive_eras }]
           notebook_task:
             notebook_path: ./11-omop54-oncology-episodes.sql
         - task_key: data_quality
@@ -104,20 +144,28 @@ resources:
           depends_on: [{ task_key: data_quality }]
           notebook_task:
             notebook_path: ./9-omop54-metadata-context.py
-        - task_key: genie_space
+        - task_key: privacy
           depends_on: [{ task_key: metadata_context }]
           notebook_task:
+            notebook_path: ./40-privacy-enforcement.py
+        - task_key: genie_space
+          depends_on: [{ task_key: privacy }]
+          notebook_task:
             notebook_path: ./10-omop54-genie-space.py
+        - task_key: mapping_candidates
+          depends_on: [{ task_key: metadata_context }]
+          notebook_task:
+            notebook_path: ./30-mapping-candidates.py
         - task_key: cohort_chf
-          depends_on: [{ task_key: etl_synthea_to_omop }]
+          depends_on: [{ task_key: derive_eras }]
           notebook_task:
             notebook_path: ./5-CHF-cohort-building.py
         - task_key: drug_analysis
-          depends_on: [{ task_key: etl_synthea_to_omop }]
+          depends_on: [{ task_key: derive_eras }]
           notebook_task:
             notebook_path: ./6-drug-analysis.py
         - task_key: sample_queries
-          depends_on: [{ task_key: etl_synthea_to_omop }]
+          depends_on: [{ task_key: derive_eras }]
           notebook_task:
             notebook_path: ./7-sample-omop-queries.sql
 
@@ -139,6 +187,10 @@ resources:
           default: omop54_jp_dq
         - name: meta_schema
           default: omop54_jp_meta
+        - name: stage_schema
+          default: omop54_jp_stage
+        - name: cdm_mode
+          default: ${var.cdm_mode}
         - name: landing_volume
           default: landing
         - name: vocab_source_schema
@@ -149,6 +201,10 @@ resources:
           default: OMOP CDM v5.4 (synthetic Japanese claims)
         - name: jp_members
           default: "3000"
+        - name: llm_endpoint
+          default: ${var.llm_endpoint}
+        - name: phi_group
+          default: ${var.phi_group}
         - name: fail_on_error
           default: ${var.fail_on_error}
         - name: data_origin
@@ -163,34 +219,108 @@ resources:
           depends_on: [{ task_key: setup }]
           notebook_task:
             notebook_path: ./12-japan-claims-generate.py
-        - task_key: ingest_japan_claims
+        - task_key: ingest
           depends_on: [{ task_key: generate_japan_claims }]
           notebook_task:
-            notebook_path: ./13-japan-claims-ingest.py
+            notebook_path: ./15-ingest-from-dictionary.py
+        - task_key: is_rebuild
+          depends_on: [{ task_key: ingest }]
+          condition_task:
+            op: EQUAL_TO
+            left: "{{job.parameters.cdm_mode}}"
+            right: rebuild
         - task_key: cdm_setup
-          depends_on: [{ task_key: ingest_japan_claims }]
+          depends_on: [{ task_key: is_rebuild, outcome: "true" }]
           notebook_task:
             notebook_path: ./2-omop54-cdm-setup.sql
         - task_key: vocab_copy
           depends_on: [{ task_key: cdm_setup }]
           notebook_task:
             notebook_path: ./3b-copy-vocabulary.py
-        - task_key: etl_japan_claims_to_omop
-          depends_on: [{ task_key: vocab_copy }]
+        - task_key: load
+          depends_on: [{ task_key: vocab_copy }, { task_key: is_rebuild, outcome: "false" }]
+          run_if: NONE_FAILED
           notebook_task:
-            notebook_path: ./14-omop54-etl-japan-claims.sql
+            notebook_path: ./20-omop54-load.py
+        - task_key: derive_eras
+          depends_on: [{ task_key: load }]
+          notebook_task:
+            notebook_path: ./22-omop54-derive-eras.sql
         - task_key: data_quality
-          depends_on: [{ task_key: etl_japan_claims_to_omop }]
+          depends_on: [{ task_key: derive_eras }]
           notebook_task:
             notebook_path: ./8-omop54-data-quality.py
         - task_key: metadata_context
           depends_on: [{ task_key: data_quality }]
           notebook_task:
             notebook_path: ./9-omop54-metadata-context.py
-        - task_key: genie_space
+        - task_key: privacy
           depends_on: [{ task_key: metadata_context }]
           notebook_task:
+            notebook_path: ./40-privacy-enforcement.py
+        - task_key: genie_space
+          depends_on: [{ task_key: privacy }]
+          notebook_task:
             notebook_path: ./10-omop54-genie-space.py
+        - task_key: mapping_candidates
+          depends_on: [{ task_key: metadata_context }]
+          notebook_task:
+            notebook_path: ./30-mapping-candidates.py
+
+    omop_mapping_release:
+      name: OMOP CDM v5.4 - publish approved mappings
+      description: >-
+        Publishes the mappings approved in the mapping review app as the next versioned release
+        (31-mapping-release). Run the source's pipeline with cdm_mode=incremental afterwards.
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: cdm_schema
+          default: ${var.cdm_schema}
+        - name: meta_schema
+          default: ${var.meta_schema}
+        - name: release_note
+          default: ""
+      tasks:
+        - task_key: release
+          notebook_task:
+            notebook_path: ./31-mapping-release.py
+
+    omop_mapping_app_access:
+      name: OMOP CDM v5.4 - grant the mapping review app access
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: app_name
+          default: ${resources.apps.mapping_review.name}
+        - name: app_sources
+          default: "${var.meta_schema}|${var.cdm_schema};omop54_jp_meta|omop54_jp"
+      tasks:
+        - task_key: grant
+          notebook_task:
+            notebook_path: ./32-grant-app-access.py
+
+  apps:
+    mapping_review:
+      name: omop-mapping-review
+      description: Review and approve OMOP source-to-concept mappings (propose, second-reviewer approval)
+      source_code_path: ./apps/mapping_review
+      config:
+        command: ["streamlit", "run", "app.py"]
+        env:
+          - name: DATABRICKS_WAREHOUSE_ID
+            value_from: sql-warehouse
+          - name: OMOP_CATALOG
+            value: ${var.catalog}
+          - name: OMOP_SOURCES
+            value: "Synthea|${var.meta_schema}|${var.cdm_schema};Japanese claims (synthetic)|omop54_jp_meta|omop54_jp"
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
 
 targets:
   dev:

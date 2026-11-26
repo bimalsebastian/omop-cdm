@@ -68,7 +68,7 @@ job_json = {
                 "job_cluster_key": "OMOP_cluster",
                 "libraries": [],
                 "notebook_task": {
-                    "notebook_path": f"1-data-ingest",
+                    "notebook_path": f"15-ingest-from-dictionary",
                     "base_parameters": {"project":"omop-cdm-100K"}
                 },
                 "task_key": "OMOP_03",
@@ -111,13 +111,27 @@ job_json = {
                 "job_cluster_key": "OMOP_cluster",
                 "libraries": [],
                 "notebook_task": {
-                    "notebook_path": f"4-omop54-etl-synthea"
+                    "notebook_path": f"20-omop54-load"
+                },
+                "task_key": "OMOP_06a",
+                "description": "",
+                "depends_on": [
+                    {
+                        "task_key": "OMOP_05"
+                    }
+                ]
+            },
+            {
+                "job_cluster_key": "OMOP_cluster",
+                "libraries": [],
+                "notebook_task": {
+                    "notebook_path": f"22-omop54-derive-eras"
                 },
                 "task_key": "OMOP_06",
                 "description": "",
                 "depends_on": [
                     {
-                        "task_key": "OMOP_05"
+                        "task_key": "OMOP_06a"
                     }
                 ]
             },

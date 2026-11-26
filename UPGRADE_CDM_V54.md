@@ -28,7 +28,7 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 - The `METADATA` version row now records `5.4` with `value_as_concept_id = 756265` (OMOP CDM Version 5.4).
 - The old notebook's results-schema cell was a markdown cell, so it never ran and the cohort tables always landed in the CDM database. That cell has been removed, because v5.4 places cohort tables in the CDM schema.
 
-### ETL (`4-omop54-etl-synthea.sql`)
+### ETL (`4-omop54-etl-synthea.sql`, replaced in phase 4 by `sources/synthea/stage.sql` and the generic loader `20-omop54-load`)
 - `measurement`: the SELECT list now follows v5.4 order, which puts `unit_source_concept_id` *before* `value_source_value`. The three new columns are added to both UNION branches.
 - `procedure_occurrence`: adds `procedure_end_date` / `procedure_end_datetime` from Synthea `procedures.stop`, in the v5.4 position (after `procedure_datetime`).
 - `cdm_source`: adds `cdm_version_concept_id = 756265`, sets `cdm_version = '5.4'`, and points `cdm_etl_reference` at this repository.
@@ -49,7 +49,7 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 - Before, the vocabulary CSVs were written with `overwriteSchema=true`, which replaced the DDL-defined tables (and would have discarded the comments). Now each CSV is aligned to the target table schema by column name and loaded with `insertInto(..., overwrite=True)`, so types and comments are preserved.
 
 ### Other notebooks
-- The database name is `OMOP54` everywhere: `3-omop-vocab-setup`, `4-omop54-etl-synthea`, `5-CHF-cohort-building`, `6-drug-analysis`, `7-sample-omop-queries`.
+- The database name is `OMOP54` everywhere: `3-omop-vocab-setup`, `5-CHF-cohort-building`, `6-drug-analysis`, `7-sample-omop-queries` (and the original `4-omop54-etl-synthea`, since replaced by the generic loader).
 - `RUNME.py` points at the renamed notebooks.
 
 ## 2. Validation done
@@ -63,16 +63,16 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 
 | Item | Estimate | Notes |
 |---|---|---|
-| Write `visit_detail`, `observation`, `device_exposure`, `death`, `location`, `care_site`, `provider` from Synthea, as ETL-Synthea `v540` does | 3–5 days | The ETL writes 10 of 39 tables |
+| Write `visit_detail`, `location`, `care_site`, `provider` and `payer_plan_period` from Synthea, as ETL-Synthea `v540` does | 2–4 days | The generic loader now writes person, observation period, visit, death, condition, drug, procedure, measurement, observation and device tables; these four need stage views and routing entries |
 | Lakeflow Declarative Pipelines for bronze to silver OMOP, with expectations; comments and properties declared on each table | 6–10 days | The DQX checks and metadata mechanisms carry over |
-| Full 100% (~90K patient) run and timing | 0.5 day | Tested so far with a 10% sample: the clean run of all 13 tasks took about 25 minutes on serverless |
-| Review visit derivation | 1–2 days | `visit_occurrence` covers 4,095 of 8,846 persons (21K visits) in the 10% sample. The inherited visit grouping logic keeps only some encounters; compare with OHDSI ETL-Synthea `v540` (`AllVisitTable`, `AAVITable`, `final_visit_ids`) |
-| Governed tags and ABAC policies (for example masking columns tagged `phi_risk`) | 1–2 days | Tags are written today as regular tags |
+| Inpatient visit collapsing | 1–2 days | Visits are now one per encounter (all persons have visits). OHDSI ETL-Synthea `v540` additionally merges overlapping inpatient encounters into one visit; add it to `sources/synthea/stage.sql` if needed |
+| Tag-based ABAC policies | 1 day | `40-privacy-enforcement` applies per-column masks from the `omop_phi_risk` tags; where ABAC is available, one schema-level policy per tag value can replace them |
+| End-to-end test of the review loop with two real reviewers | 0.5 day | Candidates, the app, grants, the release checks and the loader's use of approved mappings are built and deployed; approving needs a second signed-in reviewer |
 
 ## 4. Regenerating for another CDM version
 1. Copy the OHDSI `OMOP_CDMv<version>_Field_Level.csv` and `_Table_Level.csv` into `tools/ohdsi_cdm_v<version>/`, with a `SOURCE.md` recording the commit.
 2. Run `python3 tools/generate_cdm_ddl.py --cdm-version <version> --spec-dir tools/ohdsi_cdm_v<version> --out 2-omop<tag>-cdm-setup.sql`.
-3. Update the ETL inserts until `python3 tests/check_cdm_conformance.py --cdm-version <version>` passes.
+3. Update `meta/stem_routing.json` (and any positional inserts in `*-omop<tag>-*.sql`) until `python3 tests/check_cdm_conformance.py --cdm-version <version>` passes.
 
 
 ## 5. Phase 2: Unity Catalog, serverless, bundle, DQX, metadata and context
@@ -81,7 +81,7 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 |---|---|
 | Configuration | `_config` defines job parameters as widgets (`catalog`, `cdm_schema`, `bronze_schema`, `dq_schema`, `meta_schema`, `landing_volume`). This replaces the `/tmp/<project>_configs.json` hand-off, which does not work across serverless tasks |
 | Storage | UC managed tables in `catalog.schema`; raw files in the UC Volume `<bronze_schema>.<landing_volume>`; no DBFS paths, no `LOCATION` clauses, no Hive metastore |
-| Data | `01-download-data` copies the public Synthea and vocabulary extracts over HTTPS (serverless cannot read arbitrary `s3://` paths). `1-data-ingest` supports a consistent patient sample (`patient_sample_pct`) |
+| Data | `01-download-data` copies the public Synthea and vocabulary extracts over HTTPS (serverless cannot read arbitrary `s3://` paths). `15-ingest-from-dictionary` (originally `1-data-ingest`) supports a consistent patient sample (`patient_sample_pct`) |
 | DDL | Primary keys (27) and foreign keys (176) as UC informational constraints; liquid clustering on `person_id` and vocabulary lookup keys; OHDSI ETL conventions and FK targets in column comments; `omop.*` table properties |
 | Serverless | CHF cohort notebook rewritten from R (SparkR) to Python; drug analysis uses `pyspark.ml.fpm.FPGrowth` instead of RDDs and `pyspark.mllib`; `spark.sql` instead of bare `sql()`; ANSI-safe casts |
 | Orchestration | `databricks.yml` Asset Bundle: one serverless job, all settings as job parameters; `RUNME` is legacy |
@@ -93,7 +93,7 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 
 **Oncology episodes (`11-omop54-oncology-episodes`).** Disease episodes (32528 *Disease First Occurrence*) per person and cancer site, from breast, lung, colon and prostate cancer diagnoses (site concepts 4112853, 443388, 4180790, 4196262). Treatment regimens (32531) come from antineoplastic ingredient eras: ATC L01, plus L02B and L02AE only, because the rest of L02A (progestogens) would count medroxyprogesterone contraception as cancer therapy. Eras starting within 30 days form a cycle; consecutive identical cycles resumed within 90 days form one regimen (as in OHDSI OncoRegimenFinder). Regimens are numbered as lines of therapy and parented to the disease episode. `EPISODE_EVENT` links diagnoses (1147127) and drug exposures (1147094). Type 32880 *Standard algorithm*. In the 10% sample: 440 disease episodes for 427 persons; first-line lung cancer regimens are cisplatin + paclitaxel (80 patients) and cisplatin + etoposide (14). Concept ids come from OHDSI Oncology WG code and the ETL-LambdaBuilder documentation; they are not in the sample vocabulary.
 
-**Japanese claims example (`12`, `13`, `14`, job `omop_japan_claims_example`).** A synthetic Japanese claims feed with CP932 encoding, Japanese headers, kanji and kana names, local ICD-10 formats (`E119`, `I50-`, full-width `Ｅ１１９`), Japanese-era dates (`R050412`), suspected (疑い) diagnoses, and Kampo and Japan-only drugs without ATC codes. It is ingested with NFKC normalisation and mapped to its own CDM schema (`omop54_jp`) following the OHDSI JMDC ETL conventions. Vendor drug codes are mapped through `SOURCE_TO_CONCEPT_MAP`. Metadata, coverage, the worklist and Genie are driven by `meta/source_profiles/japan_claims.json`.
+**Japanese claims example (`12` plus the generic ingest and loader, job `omop_japan_claims_example`).** A synthetic Japanese claims feed with CP932 encoding, Japanese headers, kanji and kana names, local ICD-10 formats (`E119`, `I50-`, full-width `Ｅ１１９`), Japanese-era dates (`R050412`), suspected (疑い) diagnoses, and Kampo and Japan-only drugs without ATC codes. It is ingested with NFKC normalisation (originally by `13-japan-claims-ingest`, now by `15-ingest-from-dictionary` from the source dictionary) and mapped to its own CDM schema (`omop54_jp`) following the OHDSI JMDC ETL conventions (originally `14-omop54-etl-japan-claims`, now `sources/japan_claims/stage.sql`). Vendor drug codes are mapped through `SOURCE_TO_CONCEPT_MAP`. Metadata, coverage, the worklist and Genie are driven by `meta/source_profiles/japan_claims.json`.
 
 ## 7. Defects found by running the pipeline end to end
 
@@ -107,3 +107,9 @@ Running the upgraded pipeline on serverless, under ANSI SQL and with the DQX gat
 | 4 | ETL failed on serverless (`CAST_INVALID_INPUT '8302-2'`) | Synthea code columns were inferred as numbers and joined to string vocabulary codes; classic compute cast silently. This also dropped leading zeros (CVX `08` became `8`) | Code and identifier columns are read as strings at ingest |
 | 5 | `unix_timestamp('DRUG_ERA_START_DATE')` in the drug analysis | A string literal, not a column; it returned NULL on classic compute | Column reference |
 | 6 | Type concepts 32827, 32838, 32882 and CDM version concept 756265 not found in `CONCEPT` | The sample vocabulary (Dec 2021) predates the v5.4 Type Concept refresh | Documented; use a current Athena vocabulary. The DQ gate reports it as a warning |
+| 7 | Synthea extract has truncated records | Two part files end mid-record (for example `STOP = "1989-"` with no patient id); the original ingest loaded them silently | `15-ingest-from-dictionary` moves rows with a NULL required column to `<table>_rejected` with the reason, logs unparseable values, and fails only above `max_reject_pct` |
+| 8 | 72 encounters and 134 events reference 2 patients that are not in the patient extract | Orphan records in the source | The loader drops them and reports them per source table in `load_reconciliation` (`dropped_no_person`, `visit_not_found`) |
+| 9 | Only 4,095 of 8,846 persons had a visit (10% sample) | The inherited visit grouping logic | One visit per encounter in `sources/synthea/stage.sql`: 419K visits for all 8,849 persons |
+| 10 | 12% of Synthea conditions silently missing from the CDM | The original ETL inner-joined to the standard concept map | Unmapped events are loaded with concept 0 in their expected domain and listed in the worklist |
+| 11 | `drug_era.gap_days` held days since 1970 | A `datediff(..., '1970-01-01')` in the inherited era script | `gap_days` = era length minus days exposed (`22-omop54-derive-eras`) |
+| 12 | Synthea ethnicity always 0 | The v5.3.1 ETL compared `race` with "hispanic" | Mapped from `ETHNICITY`: 38003563 / 38003564 |

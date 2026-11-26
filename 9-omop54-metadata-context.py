@@ -124,7 +124,8 @@ VOCAB_TABLES = {"concept", "vocabulary", "domain", "concept_class", "concept_rel
 for t in VOCAB_TABLES:
     ETL_PROVENANCE.setdefault(t, ("OMOP vocabulary (Athena)", profile.get("vocabulary_notebook", "3-omop-vocab-setup"),
                                   f"Standardized vocabulary; rows that could not be parsed at load time are listed in the vocab_load_rejects table of the data quality schema."))
-print(f"Source profile {source_profile_file}: {profile['source_system_tag']}, provenance for {len(profile['provenance'])} tables, {len(profile['code_maps'])} code maps")
+print(f"Source profile {source_profile_file}: {profile['source_system_tag']}, provenance for {len(profile['provenance'])} tables, "
+      f"coverage from {profile.get('coverage_source', 'bronze')}")
 
 # COMMAND ----------
 
@@ -356,9 +357,6 @@ for e in errors[:10]:
 HELPERS = {
     "source_to_standard_vocab_map": "Helper lookup built by 3-omop-vocab-setup from CONCEPT and CONCEPT_RELATIONSHIP: maps a source code and vocabulary to its standard concept ('Maps to'). Used by the ETL. Not an OMOP CDM table.",
     "source_to_source_vocab_map": "Helper lookup built by 3-omop-vocab-setup: maps a source code and vocabulary to its source concept_id. Used by the ETL. Not an OMOP CDM table.",
-    "all_visits": "ETL working table (4-omop54-etl-synthea): Synthea encounters grouped into candidate visits. Not an OMOP CDM table.",
-    "assign_all_visit_ids": "ETL working table (4-omop54-etl-synthea): encounter to visit id assignment. Not an OMOP CDM table.",
-    "final_visit_ids": "ETL working table (4-omop54-etl-synthea): final encounter to visit_occurrence_id mapping. Not an OMOP CDM table.",
 }
 existing = {r["tableName"] for r in spark.sql(f"SHOW TABLES IN {fq(catalog, cdm_schema)}").collect() if not r["isTemporary"]}
 hygiene = []
@@ -379,23 +377,38 @@ print(f"Labelled {len(existing - set(spec))} non-CDM tables in {cdm_schema}: {so
 source_dict = json.loads(read_repo_file(profile["source_dictionary"]))
 
 src_statements = []
+INGEST_COLUMNS = {
+    "_source_file": "Landing file the row was read from (15-ingest-from-dictionary).",
+    "_ingest_run_id": "Pipeline run that ingested the row.",
+    "_ingested_at": "When the row was ingested.",
+    "_reject_reason": "Why the row was rejected at ingest (a required column is NULL).",
+}
 for t, tdef in source_dict["tables"].items():
-    full = fq(catalog, bronze_schema, t)
-    if not spark.catalog.tableExists(f"{catalog}.{bronze_schema}.{t}"):
-        continue
-    cols = {c.lower(): c for c in spark.table(full).columns}
-    src_statements.append(f"COMMENT ON TABLE {full} IS {lit(tdef['description'] + ' Source: ' + source_dict['source_system'] + '.')}")
-    src_statements.append(f"ALTER TABLE {full} SET TAGS ({lit(TAG_KEYS['layer'])} = 'bronze', {lit(TAG_KEYS['source_system'])} = {lit(profile['source_system_tag'])}, {lit(TAG_KEYS['data_origin'])} = {lit(data_origin)})")
-    for c, cdef in tdef["columns"].items():
-        bronze_name = cdef.get("name", c)          # the dictionary may rename source headers (for example Japanese)
-        actual = cols.get(bronze_name.lower())
-        if not actual:
+    # the bronze table and, if the ingest rejected rows, its <table>_rejected companion (same columns, same sensitivity)
+    for bt, is_rejects in ((t, False), (f"{t}_rejected", True)):
+        full = fq(catalog, bronze_schema, bt)
+        if not spark.catalog.tableExists(f"{catalog}.{bronze_schema}.{bt}"):
             continue
-        header_note = f" Source column: {c}." if bronze_name != c else ""
-        text = cdef["description"] + header_note + (f" Maps to OMOP {cdef['maps_to']}." if cdef.get("maps_to") else "")
-        src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{actual}` COMMENT {lit(text)}")
-        if cdef.get("phi_risk"):
-            src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{actual}` SET TAGS ({lit(TAG_KEYS['phi_risk'])} = {lit(cdef['phi_risk'])})")
+        cols = {c.lower(): c for c in spark.table(full).columns}
+        desc = tdef["description"] + " Source: " + source_dict["source_system"] + "."
+        if is_rejects:
+            desc = f"Rows of {t} rejected at ingest, with the reason. " + desc
+        src_statements.append(f"COMMENT ON TABLE {full} IS {lit(desc)}")
+        src_statements.append(f"ALTER TABLE {full} SET TAGS ({lit(TAG_KEYS['layer'])} = 'bronze', {lit(TAG_KEYS['source_system'])} = {lit(profile['source_system_tag'])}, {lit(TAG_KEYS['data_origin'])} = {lit(data_origin)})")
+        for c, cdef in tdef["columns"].items():
+            bronze_name = cdef.get("name", c)          # the dictionary may rename source headers (for example Japanese)
+            header_note = f" Source column: {c}." if bronze_name != c else ""
+            text = cdef["description"] + header_note + (f" Maps to OMOP {cdef['maps_to']}." if cdef.get("maps_to") else "")
+            # the cleaned column, and the as-delivered copy kept by keep_raw (it carries the same PHI risk)
+            for actual, note in ((cols.get(bronze_name.lower()), ""), (cols.get(f"{bronze_name}_raw".lower()), " Value as delivered, before normalisation.")):
+                if not actual:
+                    continue
+                src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{actual}` COMMENT {lit(text + note)}")
+                if cdef.get("phi_risk"):
+                    src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{actual}` SET TAGS ({lit(TAG_KEYS['phi_risk'])} = {lit(cdef['phi_risk'])})")
+        for c, text in INGEST_COLUMNS.items():
+            if c in cols:
+                src_statements.append(f"ALTER TABLE {full} ALTER COLUMN `{c}` COMMENT {lit(text)}")
 errors = run_sql_parallel(src_statements)
 print(f"Applied {len(src_statements) - len(errors)}/{len(src_statements)} source-context statements")
 for e in errors[:10]:
@@ -443,7 +456,7 @@ display(spark.table(dictionary).where("table_rows > 0 AND is_required AND fill_p
 
 # MAGIC %md
 # MAGIC ## 8. Mapping coverage and the unmapped source code worklist
-# MAGIC Computed from the **bronze** source, not the CDM: the ETL inner-joins to the standard concept map, so records whose code has no standard concept never reach the CDM tables. This is the *Detect* step of a mapping review loop: SMEs review distinct unmapped codes (not rows), approved mappings go into `SOURCE_TO_CONCEPT_MAP`, and the next run's coverage goes up. Person counts below 11 are suppressed.
+# MAGIC With the generic loader (`coverage_source: stem` in the source profile) the coverage table and the worklist are written by `20-omop54-load` from the STEM table, and this step only writes the coverage back onto the CDM tables. For a profile with `code_maps` (a hand-written ETL that drops unmapped records), they are computed here from the **bronze** source. Either way this is the *Detect* step of the mapping review loop: SMEs review distinct unmapped codes (not rows) in the mapping review app, approved mappings are released into `SOURCE_TO_CONCEPT_MAP`, and the next run's coverage goes up. Person counts below 11 are suppressed.
 
 # COMMAND ----------
 
@@ -455,7 +468,7 @@ stcm = spark.table(fq(catalog, cdm_schema, "source_to_concept_map")).where(
 ).select(F.col("source_code").cast("string").alias("code"), "source_vocabulary_id").distinct()
 
 coverage, worklists = [], []
-for cm in profile["code_maps"]:
+for cm in ([] if profile.get("coverage_source") == "stem" else profile.get("code_maps", [])):
     table, vocab, targets = cm["bronze_table"], cm["source_vocabulary_id"], cm["target_tables"]
     src = spark.table(fq(catalog, bronze_schema, table))
     if cm.get("filter"):
@@ -483,21 +496,22 @@ for cm in profile["code_maps"]:
     )
 
 from functools import reduce
-cov = reduce(lambda a, b: a.unionByName(b), coverage).withColumn(
-    "standard_concept_pct", F.round(100.0 * F.col("records_with_standard_concept") / F.col("records"), 2)).withColumn("profiled_at", F.lit(run_ts))
 cov_table = fq(catalog, meta_schema, "source_code_mapping_coverage")
-cov.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(cov_table)
-spark.sql(f"COMMENT ON TABLE {cov_table} IS 'Share of source records whose code has a standard OMOP concept, per source table and vocabulary, computed from the bronze source before the ETL drops unmapped records.'")
-
-wl = reduce(lambda a, b: a.unionByName(b), worklists).withColumn("review_status", F.lit("open")).withColumn("detected_at", F.lit(run_ts))
 wl_table = fq(catalog, meta_schema, "unmapped_source_codes")
-wl.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(wl_table)
-spark.sql(f"COMMENT ON TABLE {wl_table} IS 'Mapping worklist: distinct source codes with no standard OMOP concept, with record and person counts (person counts below 11 suppressed). Feed for the SME mapping review loop; approved mappings go to SOURCE_TO_CONCEPT_MAP.'")
+if coverage:
+  cov = reduce(lambda a, b: a.unionByName(b), coverage).withColumn(
+      "standard_concept_pct", F.round(100.0 * F.col("records_with_standard_concept") / F.col("records"), 2)).withColumn("profiled_at", F.lit(run_ts))
+  cov.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(cov_table)
+  spark.sql(f"COMMENT ON TABLE {cov_table} IS 'Share of source records whose code has a standard OMOP concept, per source table and vocabulary, computed from the bronze source before the ETL drops unmapped records.'")
+
+  wl = reduce(lambda a, b: a.unionByName(b), worklists).withColumn("review_status", F.lit("open")).withColumn("detected_at", F.lit(run_ts))
+  wl.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(wl_table)
+  spark.sql(f"COMMENT ON TABLE {wl_table} IS 'Mapping worklist: distinct source codes with no standard OMOP concept, with record and person counts (person counts below 11 suppressed). Feed for the SME mapping review loop; approved mappings go to SOURCE_TO_CONCEPT_MAP.'")
 display(spark.table(cov_table))
 display(spark.table(wl_table).orderBy(F.desc("n_records")).limit(50))
 
-# Source-side coverage per target CDM table. The loaded rows are ~100% mapped by construction, because
-# unmapped records are dropped; this is the honest number to show next to them.
+# Source-side coverage per target CDM table. With a hand-written ETL that drops unmapped records the loaded rows
+# are ~100% mapped by construction, so this is the honest number to show next to them.
 target_cov = {}
 for r in spark.table(cov_table).collect():
     for target in [x.strip() for x in r["target_tables"].split(",")]:
@@ -511,8 +525,12 @@ for target, (rec, mapped) in target_cov.items():
     full = fq(catalog, cdm_schema, target)
     cov_statements.append(f"ALTER TABLE {full} SET TBLPROPERTIES ('omop.mapping.source_records' = {lit(rec)}, "
                           f"'omop.mapping.source_records_with_standard_concept' = {lit(mapped)}, 'omop.mapping.source_coverage_pct' = {lit(pct)})")
-    note = (f" Source coverage: {pct}% of the {rec:,} source records feeding this table had a standard concept; "
-            f"records with unmapped codes are not loaded and their codes are listed in {catalog}.{meta_schema}.unmapped_source_codes.")
+    if profile.get("coverage_source") == "stem":
+        note = (f" Source coverage: {pct}% of the {rec:,} source events routed to this table have a standard concept; "
+                f"the others are loaded with concept 0 and their codes are listed in {catalog}.{meta_schema}.unmapped_source_codes.")
+    else:
+        note = (f" Source coverage: {pct}% of the {rec:,} source records feeding this table had a standard concept; "
+                f"records with unmapped codes are not loaded and their codes are listed in {catalog}.{meta_schema}.unmapped_source_codes.")
     cov_statements.append(f"COMMENT ON TABLE {full} IS {lit((comments_now.get(target, '') + note)[:4000])}")
 errors = run_sql_parallel(cov_statements)
 print(f"Source coverage written to {len(target_cov)} CDM tables; errors={len(errors)}")

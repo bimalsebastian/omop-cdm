@@ -13,6 +13,18 @@ The checks follow the categories of the OHDSI Data Quality Dashboard (DQD):
 | plausibleValueLow/High (birth year) | sql_expression   | warn        | person.year_of_birth                  |
 | standardConceptRecordCompleteness   | sql_expression   | warn        | Table_Level.conceptPrefix             |
 
+Dataset-level checks (one SQL aggregate per check, across tables), run by 8-omop54-data-quality after the
+row-level DQX checks and written to the same results table:
+
+| DQD check               | Rule                                                                      | Criticality | Threshold |
+|-------------------------|---------------------------------------------------------------------------|-------------|-----------|
+| isStandardValidConcept  | the table's main concept (conceptPrefix) is 0 or a valid standard concept | error       | 0%        |
+| plausibleAfterBirth     | the event date is not before the year of birth                            | warn        | 1%        |
+| plausibleBeforeDeath    | the event date is not more than 60 days after death                       | warn        | 1%        |
+| withinObservationPeriod | the event date falls inside one of the person's observation periods       | warn        | 5%        |
+
+The event date is the first ``*_start_date`` or ``*_date`` column of each table with a ``person_id``.
+
 Output: dq/omop<tag>_dqx_checks.json, read by 8-omop54-data-quality. Reference tables are written as
 ``{catalog}.{cdm_schema}.<table>`` placeholders and resolved at run time.
 
@@ -139,6 +151,58 @@ def build(fields, tables) -> list[dict]:
     return out
 
 
+DATASET_THRESHOLDS = {"isStandardValidConcept": 0.0, "plausibleAfterBirth": 1.0, "plausibleBeforeDeath": 1.0, "withinObservationPeriod": 5.0}
+NO_OBSERVATION_PERIOD_CHECK = {"observation_period", "death", "payer_plan_period", "condition_era", "drug_era", "dose_era", "episode"}
+
+
+def event_date(names: list[str]) -> str | None:
+    for c in names:
+        if c.endswith("_start_date") or (c.endswith("_date") and not any(c.endswith(x) for x in ("_end_date", "verbatim_end_date", "valid_start_date", "valid_end_date"))):
+            return c
+    return None
+
+
+def dataset_check(table, column, dqd, criticality, sql, pk=None):
+    return {"table": table, "column": column, "dqd_check": dqd, "criticality": criticality,
+            "threshold_pct": DATASET_THRESHOLDS[dqd], "name": f"{table}.{column}.{dqd}", "sql": " ".join(sql.split())}
+
+
+def build_dataset(fields, tables) -> list[dict]:
+    cdm = "{catalog}.{cdm_schema}"
+    out = []
+    for t, rows in fields.items():
+        names = [r["cdmFieldName"].strip().lower() for r in rows]
+        pk = next((r["cdmFieldName"].strip().lower() for r in rows if is_true(r["isPrimaryKey"])), None)
+        prefix = (tables.get(t, {}).get("conceptPrefix") or "").strip().lower()
+        concept_col = f"{prefix.rstrip('_')}_concept_id" if prefix and prefix != "na" else None
+        if concept_col in names:
+            out.append(dataset_check(t, concept_col, "isStandardValidConcept", "error", f"""
+                SELECT count_if(x.{concept_col} <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated,
+                       count(x.{concept_col}) AS num_denominator
+                FROM {cdm}.{t} x LEFT JOIN {cdm}.concept c ON c.concept_id = x.{concept_col}"""))
+        if "person_id" not in names or t == "person":
+            continue
+        d = event_date(names)
+        if not d:
+            continue
+        out.append(dataset_check(t, d, "plausibleAfterBirth", "warn", f"""
+            SELECT count_if(year(x.{d}) < p.year_of_birth) AS num_violated, count(x.{d}) AS num_denominator
+            FROM {cdm}.{t} x JOIN {cdm}.person p ON p.person_id = x.person_id"""))
+        if t != "death":
+            out.append(dataset_check(t, d, "plausibleBeforeDeath", "warn", f"""
+                SELECT count_if(x.{d} > date_add(dd.death_date, 60)) AS num_violated, count(x.{d}) AS num_denominator
+                FROM {cdm}.{t} x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {cdm}.death GROUP BY person_id) dd
+                  ON dd.person_id = x.person_id"""))
+        if t not in NO_OBSERVATION_PERIOD_CHECK and pk:
+            out.append(dataset_check(t, d, "withinObservationPeriod", "warn", f"""
+                SELECT count(DISTINCT CASE WHEN x.{d} IS NOT NULL THEN x.{pk} END)
+                         - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.{pk} END) AS num_violated,
+                       count(DISTINCT CASE WHEN x.{d} IS NOT NULL THEN x.{pk} END) AS num_denominator
+                FROM {cdm}.{t} x LEFT JOIN {cdm}.observation_period op
+                  ON op.person_id = x.person_id AND x.{d} BETWEEN op.observation_period_start_date AND op.observation_period_end_date"""))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cdm-version", default="5.4")
@@ -147,6 +211,7 @@ def main() -> None:
     tag = v.replace(".", "")
     fields, tables = load(REPO_ROOT / "tools" / f"ohdsi_cdm_v{v}", v)
     checks = build(fields, tables)
+    dataset = build_dataset(fields, tables)
     out = REPO_ROOT / "dq" / f"omop{tag}_dqx_checks.json"
     out.parent.mkdir(exist_ok=True)
     doc = {
@@ -154,12 +219,16 @@ def main() -> None:
         "generated_by": "tools/generate_dq_checks.py",
         "thresholds_pct": {**THRESHOLDS, "standard_concept_completeness": STANDARD_CONCEPT_THRESHOLD},
         "checks": checks,
+        "dataset_thresholds_pct": DATASET_THRESHOLDS,
+        "dataset_checks": dataset,
     }
     out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     by = {}
     for c in checks:
         by[c["dqd_check"]] = by.get(c["dqd_check"], 0) + 1
-    print(f"Wrote {out} ({len(checks)} checks): {by}")
+    for c in dataset:
+        by[c["dqd_check"]] = by.get(c["dqd_check"], 0) + 1
+    print(f"Wrote {out} ({len(checks)} row-level and {len(dataset)} dataset-level checks): {by}")
 
 
 if __name__ == "__main__":

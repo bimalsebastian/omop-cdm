@@ -1,0 +1,71 @@
+{
+ "description": "Stage SQL contract for 20-omop54-load. A source's stage.sql creates these temporary views; the loader and tests/check_cdm_conformance.py both read this file. Columns not marked required may be omitted.",
+ "views": {
+  "stage_person": {
+   "required": true,
+   "required_columns": ["person_source_key", "gender_concept_id", "year_of_birth", "race_concept_id", "ethnicity_concept_id"],
+   "note": "Any other column with a PERSON column name is passed through (for example month_of_birth, person_source_value)."
+  },
+  "stage_observation_period": {
+   "required": true,
+   "required_columns": ["person_source_key", "observation_period_start_date", "observation_period_end_date", "period_type_concept_id"]
+  },
+  "stage_visit": {
+   "required": true,
+   "required_columns": ["visit_source_key", "person_source_key", "visit_concept_id", "visit_start_date", "visit_type_concept_id"],
+   "note": "Any other column with a VISIT_OCCURRENCE column name is passed through. preceding_visit_occurrence_id is computed by the loader."
+  },
+  "stage_death": {
+   "required": false,
+   "required_columns": ["person_source_key", "death_date"]
+  },
+  "stage_source_to_concept_map": {
+   "required": false,
+   "required_columns": ["source_code", "source_vocabulary_id", "target_concept_id"],
+   "note": "Source-derived mappings; SME-approved mappings take precedence."
+  },
+  "stage_cdm_source": {
+   "required": false,
+   "required_columns": ["cdm_source_name"]
+  }
+ },
+ "event_view_prefix": "stage_events_",
+ "event_columns": {
+  "event_source_key": {"type": "string", "required": true, "doc": "unique within source_table; duplicates get a sequence number"},
+  "person_source_key": {"type": "string", "required": true},
+  "visit_source_key": {"type": "string"},
+  "source_table": {"type": "string", "required": true},
+  "source_code": {"type": "string", "required": true},
+  "source_vocabulary_id": {"type": "string", "required": true, "doc": "OMOP vocabulary_id, or a local vocabulary used in SOURCE_TO_CONCEPT_MAP"},
+  "source_value": {"type": "string"},
+  "source_description": {"type": "string", "doc": "shown in the mapping worklist and used to propose candidates"},
+  "default_domain": {"type": "string", "required": true, "doc": "CDM domain for events whose code has no standard concept"},
+  "start_date": {"type": "date", "required": true},
+  "start_datetime": {"type": "timestamp"},
+  "end_date": {"type": "date"},
+  "end_datetime": {"type": "timestamp"},
+  "verbatim_end_date": {"type": "date"},
+  "type_concept_id": {"type": "bigint", "required": true},
+  "value_as_number": {"type": "double"},
+  "value_as_string": {"type": "string"},
+  "value_source_value": {"type": "string"},
+  "unit_source_value": {"type": "string", "doc": "mapped to UCUM"},
+  "quantity": {"type": "double"},
+  "days_supply": {"type": "int"},
+  "refills": {"type": "int"},
+  "stop_reason": {"type": "string"},
+  "sig": {"type": "string"},
+  "route_source_value": {"type": "string"},
+  "lot_number": {"type": "string"},
+  "dose_unit_source_value": {"type": "string"},
+  "unique_device_id": {"type": "string"},
+  "condition_status_concept_id": {"type": "bigint"},
+  "condition_status_source_value": {"type": "string"},
+  "modifier_source_value": {"type": "string"},
+  "operator_concept_id": {"type": "bigint"},
+  "range_low": {"type": "double"},
+  "range_high": {"type": "double"},
+  "qualifier_source_value": {"type": "string"}
+ },
+ "placeholders": ["{cdm}", "{meta}", "{stage}", "{bronze}"]
+}

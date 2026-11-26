@@ -152,7 +152,7 @@ FROM regimen GROUP BY regimen_ingredients ORDER BY regimens DESC LIMIT 20;
 -- COMMAND ----------
 
 -- DBTITLE 1,EPISODE
--- Disease episodes get ids 1..n; regimen ids follow. Positional insert in CDM v5.4 column order, every value named.
+-- Episode ids are a hash of person, cancer site (and regimen line), so they stay stable across runs. Positional insert in CDM v5.4 column order, every value named.
 INSERT OVERWRITE episode
 SELECT
   episode_id,
@@ -170,7 +170,7 @@ SELECT
   episode_source_concept_id
 FROM (
   SELECT
-    row_number() OVER (ORDER BY person_id, site_concept_id) AS episode_id,
+    pmod(xxhash64('episode_disease', person_id, site_concept_id), 9223372036854775807) + 1 AS episode_id,
     person_id,
     32528 AS episode_concept_id,            -- Disease First Occurrence
     first_diagnosis_date AS episode_start_date,
@@ -186,24 +186,21 @@ FROM (
   FROM disease_first_occurrence
   UNION ALL
   SELECT
-    (SELECT count(*) FROM disease_first_occurrence)
-      + row_number() OVER (ORDER BY r.person_id, r.site_concept_id, r.regimen_number) AS episode_id,
+    pmod(xxhash64('episode_regimen', r.person_id, r.site_concept_id, r.regimen_number), 9223372036854775807) + 1 AS episode_id,
     r.person_id,
     32531 AS episode_concept_id,            -- Treatment Regimen
     r.regimen_start_date AS episode_start_date,
     CAST(NULL AS TIMESTAMP) AS episode_start_datetime,
     r.regimen_end_date AS episode_end_date,
     CAST(NULL AS TIMESTAMP) AS episode_end_datetime,
-    d.disease_episode_id AS episode_parent_id,
+    pmod(xxhash64('episode_disease', r.person_id, r.site_concept_id), 9223372036854775807) + 1 AS episode_parent_id,
     r.regimen_number AS episode_number,
     0 AS episode_object_concept_id,         -- HemOnc regimen concept when available
     32880 AS episode_type_concept_id,
     r.regimen_ingredients AS episode_source_value,
     0 AS episode_source_concept_id
   FROM regimen r
-  JOIN (SELECT person_id, site_concept_id, row_number() OVER (ORDER BY person_id, site_concept_id) AS disease_episode_id
-        FROM disease_first_occurrence) d
-    ON d.person_id = r.person_id AND d.site_concept_id = r.site_concept_id
+  JOIN disease_first_occurrence d ON d.person_id = r.person_id AND d.site_concept_id = r.site_concept_id
 );
 
 SELECT episode_concept_id, count(*) AS episodes, count(DISTINCT person_id) AS persons FROM episode GROUP BY episode_concept_id;

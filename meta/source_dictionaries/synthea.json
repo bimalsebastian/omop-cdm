@@ -1,13 +1,27 @@
 {
  "source_system": "Synthea synthetic EHR (CSV export, Synthea 3.x layout)",
  "documentation": "https://github.com/synthetichealth/synthea/wiki/CSV-File-Data-Dictionary",
+ "ingest": {
+  "format": "csv",
+  "encoding": "UTF-8",
+  "delimiter": ",",
+  "header": true,
+  "landing_subdir": "synthea",
+  "mode": "snapshot",
+  "on_schema_drift": "warn",
+  "max_reject_pct": 0.1,
+  "undocumented_tables": "skip"
+ },
  "tables": {
   "patients": {
    "description": "One row per synthetic patient: demographics, address and lifetime cost totals. Source for OMOP PERSON, LOCATION and DEATH.",
+   "path": "patients",
+   "patient_key": "Id",
+   "primary_key": ["Id"],
    "columns": {
-    "Id": {"description": "Synthea patient UUID (primary key).", "maps_to": "person.person_source_value", "phi_risk": "identifier"},
-    "BIRTHDATE": {"description": "Date of birth.", "maps_to": "person.year_of_birth, month_of_birth, day_of_birth, birth_datetime", "phi_risk": "quasi_identifier"},
-    "DEATHDATE": {"description": "Date of death, empty if alive.", "maps_to": "death.death_date", "phi_risk": "quasi_identifier"},
+    "Id": {"description": "Synthea patient UUID (primary key).", "maps_to": "person.person_source_value", "phi_risk": "identifier", "required": true},
+    "BIRTHDATE": {"description": "Date of birth.", "maps_to": "person.year_of_birth, month_of_birth, day_of_birth, birth_datetime", "phi_risk": "quasi_identifier", "type": "date"},
+    "DEATHDATE": {"description": "Date of death, empty if alive.", "maps_to": "death.death_date", "phi_risk": "quasi_identifier", "type": "date"},
     "SSN": {"description": "Synthetic social security number.", "phi_risk": "direct_identifier"},
     "DRIVERS": {"description": "Synthetic driver's licence number.", "phi_risk": "direct_identifier"},
     "PASSPORT": {"description": "Synthetic passport number.", "phi_risk": "direct_identifier"},
@@ -23,19 +37,22 @@
     "CITY": {"description": "City of residence.", "phi_risk": "quasi_identifier"},
     "STATE": {"description": "State of residence.", "maps_to": "location.state"},
     "ZIP": {"description": "ZIP code of residence.", "phi_risk": "quasi_identifier", "maps_to": "location.zip"},
-    "LAT": {"description": "Latitude of the residence.", "phi_risk": "quasi_identifier"},
-    "LON": {"description": "Longitude of the residence.", "phi_risk": "quasi_identifier"},
-    "HEALTHCARE_EXPENSES": {"description": "Lifetime healthcare expenses paid by the patient."},
-    "HEALTHCARE_COVERAGE": {"description": "Lifetime healthcare costs covered by payers."}
+    "LAT": {"description": "Latitude of the residence.", "phi_risk": "quasi_identifier", "type": "double"},
+    "LON": {"description": "Longitude of the residence.", "phi_risk": "quasi_identifier", "type": "double"},
+    "HEALTHCARE_EXPENSES": {"description": "Lifetime healthcare expenses paid by the patient.", "type": "double"},
+    "HEALTHCARE_COVERAGE": {"description": "Lifetime healthcare costs covered by payers.", "type": "double"}
    }
   },
   "encounters": {
    "description": "One row per patient encounter (visit) with class, reason and cost. Source for OMOP VISIT_OCCURRENCE and OBSERVATION_PERIOD.",
+   "path": "encounters",
+   "patient_key": "PATIENT",
+   "primary_key": ["Id"],
    "columns": {
-    "Id": {"description": "Encounter UUID (primary key).", "maps_to": "visit_occurrence.visit_source_value"},
-    "START": {"description": "Encounter start timestamp.", "maps_to": "visit_occurrence.visit_start_date/datetime"},
-    "STOP": {"description": "Encounter end timestamp.", "maps_to": "visit_occurrence.visit_end_date/datetime"},
-    "PATIENT": {"description": "Patient UUID (foreign key to patients.Id).", "maps_to": "visit_occurrence.person_id via person.person_source_value"},
+    "Id": {"description": "Encounter UUID (primary key).", "maps_to": "visit_occurrence.visit_source_value", "required": true},
+    "START": {"description": "Encounter start timestamp.", "maps_to": "visit_occurrence.visit_start_date/datetime", "type": "timestamp", "required": true},
+    "STOP": {"description": "Encounter end timestamp.", "maps_to": "visit_occurrence.visit_end_date/datetime", "type": "timestamp"},
+    "PATIENT": {"description": "Patient UUID (foreign key to patients.Id).", "maps_to": "visit_occurrence.person_id via person.person_source_value", "required": true},
     "ORGANIZATION": {"description": "Organization UUID (foreign key to organizations.Id)."},
     "PROVIDER": {"description": "Provider UUID (foreign key to providers.Id)."},
     "PAYER": {"description": "Payer UUID (foreign key to payers.Id)."},
@@ -48,10 +65,12 @@
   },
   "conditions": {
    "description": "One row per diagnosed condition with onset and resolution dates. Source for OMOP CONDITION_OCCURRENCE (and drugs coded as conditions).",
+   "path": "conditions",
+   "patient_key": "PATIENT",
    "columns": {
-    "START": {"description": "Condition onset date.", "maps_to": "condition_occurrence.condition_start_date"},
-    "STOP": {"description": "Condition resolution date, empty if ongoing.", "maps_to": "condition_occurrence.condition_end_date"},
-    "PATIENT": {"description": "Patient UUID (foreign key to patients.Id).", "maps_to": "condition_occurrence.person_id"},
+    "START": {"description": "Condition onset date.", "maps_to": "condition_occurrence.condition_start_date", "type": "date", "required": true},
+    "STOP": {"description": "Condition resolution date, empty if ongoing.", "maps_to": "condition_occurrence.condition_end_date", "type": "date"},
+    "PATIENT": {"description": "Patient UUID (foreign key to patients.Id).", "maps_to": "condition_occurrence.person_id", "required": true},
     "ENCOUNTER": {"description": "Encounter UUID in which the condition was diagnosed.", "maps_to": "condition_occurrence.visit_occurrence_id"},
     "CODE": {"description": "Diagnosis code (SNOMED CT).", "maps_to": "condition_occurrence.condition_source_value; condition_concept_id via the SNOMED to standard concept map"},
     "DESCRIPTION": {"description": "Diagnosis description."}
@@ -59,24 +78,28 @@
   },
   "medications": {
    "description": "One row per medication order with dispenses and cost. Source for OMOP DRUG_EXPOSURE (type 32838 EHR prescription).",
+   "path": "medications",
+   "patient_key": "PATIENT",
    "columns": {
-    "START": {"description": "Medication start timestamp.", "maps_to": "drug_exposure.drug_exposure_start_date"},
-    "STOP": {"description": "Medication stop timestamp, empty if ongoing.", "maps_to": "drug_exposure.drug_exposure_end_date"},
-    "PATIENT": {"description": "Patient UUID.", "maps_to": "drug_exposure.person_id"},
+    "START": {"description": "Medication start timestamp.", "maps_to": "drug_exposure.drug_exposure_start_date", "type": "timestamp", "required": true},
+    "STOP": {"description": "Medication stop timestamp, empty if ongoing.", "maps_to": "drug_exposure.drug_exposure_end_date", "type": "timestamp"},
+    "PATIENT": {"description": "Patient UUID.", "maps_to": "drug_exposure.person_id", "required": true},
     "PAYER": {"description": "Payer UUID."},
     "ENCOUNTER": {"description": "Encounter UUID in which the medication was prescribed.", "maps_to": "drug_exposure.visit_occurrence_id"},
     "CODE": {"description": "Medication code (RxNorm).", "maps_to": "drug_exposure.drug_source_value; drug_concept_id via the RxNorm to standard concept map"},
     "DESCRIPTION": {"description": "Medication description."},
-    "DISPENSES": {"description": "Number of times the prescription was dispensed."},
+    "DISPENSES": {"description": "Number of times the prescription was dispensed.", "type": "int"},
     "REASONCODE": {"description": "Indication (SNOMED CT), if any."}
    }
   },
   "procedures": {
    "description": "One row per procedure. Source for OMOP PROCEDURE_OCCURRENCE (and MEASUREMENT for procedure codes in the Measurement domain).",
+   "path": "procedures",
+   "patient_key": "PATIENT",
    "columns": {
-    "START": {"description": "Procedure start timestamp.", "maps_to": "procedure_occurrence.procedure_date/datetime"},
-    "STOP": {"description": "Procedure end timestamp.", "maps_to": "procedure_occurrence.procedure_end_date/datetime (new in CDM v5.4)"},
-    "PATIENT": {"description": "Patient UUID.", "maps_to": "procedure_occurrence.person_id"},
+    "START": {"description": "Procedure start timestamp.", "maps_to": "procedure_occurrence.procedure_date/datetime", "type": "timestamp", "required": true},
+    "STOP": {"description": "Procedure end timestamp.", "maps_to": "procedure_occurrence.procedure_end_date/datetime (new in CDM v5.4)", "type": "timestamp"},
+    "PATIENT": {"description": "Patient UUID.", "maps_to": "procedure_occurrence.person_id", "required": true},
     "ENCOUNTER": {"description": "Encounter UUID.", "maps_to": "procedure_occurrence.visit_occurrence_id"},
     "CODE": {"description": "Procedure code (SNOMED CT).", "maps_to": "procedure_occurrence.procedure_source_value; procedure_concept_id via the SNOMED to standard concept map"},
     "DESCRIPTION": {"description": "Procedure description."},
@@ -85,9 +108,11 @@
   },
   "observations": {
    "description": "One row per observation or lab result (vitals, labs, survey answers). Source for OMOP MEASUREMENT.",
+   "path": "observations",
+   "patient_key": "PATIENT",
    "columns": {
-    "DATE": {"description": "Observation timestamp.", "maps_to": "measurement.measurement_date/datetime"},
-    "PATIENT": {"description": "Patient UUID.", "maps_to": "measurement.person_id"},
+    "DATE": {"description": "Observation timestamp.", "maps_to": "measurement.measurement_date/datetime", "type": "timestamp", "required": true},
+    "PATIENT": {"description": "Patient UUID.", "maps_to": "measurement.person_id", "required": true},
     "ENCOUNTER": {"description": "Encounter UUID.", "maps_to": "measurement.visit_occurrence_id"},
     "CODE": {"description": "Observation code (LOINC).", "maps_to": "measurement.measurement_source_value; measurement_concept_id via the LOINC to standard concept map"},
     "DESCRIPTION": {"description": "Observation description."},
@@ -98,12 +123,41 @@
   },
   "immunizations": {
    "description": "One row per vaccine administered. Source for OMOP DRUG_EXPOSURE (CVX codes).",
+   "path": "immunizations",
+   "patient_key": "PATIENT",
    "columns": {
-    "DATE": {"description": "Administration timestamp.", "maps_to": "drug_exposure.drug_exposure_start_date"},
-    "PATIENT": {"description": "Patient UUID.", "maps_to": "drug_exposure.person_id"},
+    "DATE": {"description": "Administration timestamp.", "maps_to": "drug_exposure.drug_exposure_start_date", "type": "timestamp", "required": true},
+    "PATIENT": {"description": "Patient UUID.", "maps_to": "drug_exposure.person_id", "required": true},
     "ENCOUNTER": {"description": "Encounter UUID.", "maps_to": "drug_exposure.visit_occurrence_id"},
     "CODE": {"description": "Vaccine code (CVX).", "maps_to": "drug_exposure.drug_source_value; drug_concept_id via the CVX to standard concept map"},
     "DESCRIPTION": {"description": "Vaccine description."}
+   }
+  },
+  "devices": {
+   "description": "One row per implanted or used device, with its UDI. Source for OMOP DEVICE_EXPOSURE.",
+   "path": "devices",
+   "patient_key": "PATIENT",
+   "columns": {
+    "START": {"description": "Device start timestamp.", "maps_to": "device_exposure.device_exposure_start_date/datetime", "type": "timestamp", "required": true},
+    "STOP": {"description": "Device stop timestamp, empty if still in use.", "maps_to": "device_exposure.device_exposure_end_date/datetime", "type": "timestamp"},
+    "PATIENT": {"description": "Patient UUID.", "maps_to": "device_exposure.person_id", "required": true},
+    "ENCOUNTER": {"description": "Encounter UUID.", "maps_to": "device_exposure.visit_occurrence_id"},
+    "CODE": {"description": "Device code (SNOMED CT).", "maps_to": "device_exposure.device_source_value; device_concept_id via SNOMED 'Maps to'"},
+    "DESCRIPTION": {"description": "Device description."},
+    "UDI": {"description": "Unique device identifier (GS1 barcode string).", "maps_to": "device_exposure.unique_device_id"}
+   }
+  },
+  "allergies": {
+   "description": "One row per recorded allergy or intolerance. Source for OMOP OBSERVATION (or CONDITION_OCCURRENCE, by the standard concept's domain).",
+   "path": "allergies",
+   "patient_key": "PATIENT",
+   "columns": {
+    "START": {"description": "Allergy onset date.", "maps_to": "observation.observation_date", "type": "date", "required": true},
+    "STOP": {"description": "Allergy resolution date, empty if ongoing.", "type": "date"},
+    "PATIENT": {"description": "Patient UUID.", "maps_to": "observation.person_id", "required": true},
+    "ENCOUNTER": {"description": "Encounter UUID.", "maps_to": "observation.visit_occurrence_id"},
+    "CODE": {"description": "Allergy code (SNOMED CT).", "maps_to": "observation.observation_source_value; concept via SNOMED 'Maps to'"},
+    "DESCRIPTION": {"description": "Allergy description."}
    }
   }
  }

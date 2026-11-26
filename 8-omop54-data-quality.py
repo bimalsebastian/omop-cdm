@@ -18,6 +18,8 @@
 # MAGIC | plausibleValueLow/High | birth year is plausible | warn |
 # MAGIC | standardConceptRecordCompleteness | each domain's main concept is mapped (not 0) | warn (5% threshold) |
 # MAGIC
+# MAGIC After the row-level DQX checks, dataset-level checks run as SQL aggregates (`dataset_checks` in the same file): `isStandardValidConcept` (error), `plausibleAfterBirth`, `plausibleBeforeDeath` and `withinObservationPeriod` (warnings), as in the OHDSI Data Quality Dashboard.
+# MAGIC
 # MAGIC Results are written to the `dq_schema`:
 # MAGIC - `dq_check_results`: one row per check per run (history), with failing row counts, % failing, threshold and PASS/FAIL.
 # MAGIC - `dq_latest`: view over the latest run.
@@ -106,6 +108,29 @@ for table, table_checks in sorted(checks_by_table.items()):
     quarantine.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(q_table)
     n_fail_checks = sum(1 for r in result_rows if r[2] == table and r[-1] == "FAIL")
     print(f"{table:24s} rows={total:>12,}  checks={len(table_checks):3d}  failing checks={n_fail_checks}")
+
+# COMMAND ----------
+
+# DBTITLE 1,dataset-level checks (OHDSI DQD: standard and valid concepts, plausible dates, observation periods)
+from concurrent.futures import ThreadPoolExecutor
+
+populated = {t for t in {c["table"] for c in spec.get("dataset_checks", [])} if spark.table(fq(catalog, cdm_schema, t)).limit(1).count()}
+dataset_checks = [c for c in spec.get("dataset_checks", []) if c["table"] in populated]
+
+
+def run_dataset_check(c):
+    r = spark.sql(c["sql"].replace("{catalog}.{cdm_schema}", f"{fq(catalog)}.{fq(cdm_schema)}")).first()
+    n, d = int(r["num_violated"] or 0), int(r["num_denominator"] or 0)
+    pct = 100.0 * n / d if d else 0.0
+    return (run_id, run_ts, c["table"], c["name"], c["dqd_check"], c["criticality"], "sql_aggregate",
+            d, n, round(pct, 4), float(c["threshold_pct"]), "FAIL" if pct > c["threshold_pct"] else "PASS")
+
+
+with ThreadPoolExecutor(max_workers=8) as pool:
+    dataset_rows = list(pool.map(run_dataset_check, dataset_checks))
+result_rows += dataset_rows
+print(f"{len(dataset_rows)} dataset-level checks on {len(populated)} populated tables; failing: "
+      f"{sum(1 for r in dataset_rows if r[-1] == 'FAIL')}")
 
 # COMMAND ----------
 

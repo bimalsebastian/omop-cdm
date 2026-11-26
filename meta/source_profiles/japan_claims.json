@@ -1,70 +1,67 @@
 {
  "source_system_tag": "japan_claims_synthetic",
  "source_dictionary": "meta/source_dictionaries/japan_claims.json",
+ "stage_sql": "sources/japan_claims/stage.sql",
+ "load_mode": "snapshot",
+ "coverage_source": "stem",
  "vocabulary_notebook": "3b-copy-vocabulary",
  "provenance": {
   "person": {
    "source": "japan_claims_bronze.members (加入者)",
-   "notebook": "14-omop54-etl-japan-claims",
-   "logic": "One row per member; sex 1/2 to 8507/8532; year and month of birth from 生年月; race and ethnicity 0 (OHDSI JMDC convention)."
+   "notebook": "20-omop54-load (sources/japan_claims/stage.sql)",
+   "logic": "One row per member; person_id from the persistent person key map; sex 1/2 to 8507/8532; year and month of birth from 生年月; race and ethnicity 0 (OHDSI JMDC convention)."
   },
   "observation_period": {
    "source": "japan_claims_bronze.members (加入者)",
-   "notebook": "14-omop54-etl-japan-claims",
+   "notebook": "20-omop54-load (sources/japan_claims/stage.sql)",
    "logic": "Enrolment from the first day of 加入開始年月 to the last day of 加入終了年月; type 32813 (claim enrolment record)."
   },
   "visit_occurrence": {
    "source": "japan_claims_bronze.receipts (レセプト)",
-   "notebook": "14-omop54-etl-japan-claims",
-   "logic": "One visit per monthly claim; 入院 9201, 外来 and 調剤 9202; start on the 15th of 診療年月; type 32810 (Claim)."
+   "notebook": "20-omop54-load (sources/japan_claims/stage.sql)",
+   "logic": "One visit per monthly claim; visit_occurrence_id from the persistent visit key map; 入院 9201, 外来 and 調剤 9202; start on the 15th of 診療年月; type 32810 (Claim)."
   },
   "condition_occurrence": {
    "source": "japan_claims_bronze.diagnoses (傷病)",
-   "notebook": "14-omop54-etl-japan-claims",
-   "logic": "ICD-10 (WHO) codes normalised to the OMOP format and mapped to standard Condition concepts; suspected (疑い) diagnoses excluded; 主傷病 32902 primary / 32908 secondary; condition_source_value = code | 日本語病名; unmapped codes kept with concept 0. Type 32810."
+   "notebook": "20-omop54-load (STEM)",
+   "logic": "ICD-10 (WHO) codes normalised to the OMOP format and mapped through 'Maps to'; diagnoses without ICD-10 keep the claim disease-name code (vocabulary JP_DISEASE_SYNTHETIC) until an approved mapping exists; suspected (疑い) diagnoses excluded; 主傷病 32902 primary / 32908 secondary; condition_source_value = code | 日本語病名; unmapped codes kept with concept 0. Type 32810."
   },
   "drug_exposure": {
    "source": "japan_claims_bronze.drugs (医薬品)",
-   "notebook": "14-omop54-etl-japan-claims",
-   "logic": "Vendor drug codes mapped through SOURCE_TO_CONCEPT_MAP (drug code to the RxNorm / RxNorm Extension ingredient below its ATC class); drugs without an ATC code (Kampo, some Japan-only drugs) kept with concept 0; end date = start + min(投与日数, 180) - 1; type 32869 pharmacy claim / 32818 inpatient administration."
+   "notebook": "20-omop54-load (STEM)",
+   "logic": "Vendor drug codes mapped through SOURCE_TO_CONCEPT_MAP (approved mappings first, then drug code to the RxNorm / RxNorm Extension ingredient below its ATC class); drugs without an ATC code (Kampo, some Japan-only drugs) kept with concept 0; end date = start + min(投与日数, 180) - 1; type 32869 pharmacy claim / 32818 inpatient administration."
   },
   "source_to_concept_map": {
-   "source": "japan_claims_bronze.drugs (医薬品)",
-   "notebook": "14-omop54-etl-japan-claims",
-   "logic": "Local mappings for the vendor drug codes (source_vocabulary_id JP_DRUG_SYNTHETIC), built from the ATC code; review and extend through the mapping worklist."
+   "source": "approved mappings + japan_claims_bronze.drugs (医薬品)",
+   "notebook": "20-omop54-load (sources/japan_claims/stage.sql)",
+   "logic": "SME-approved mappings (current release of meta_schema.approved_mappings) take precedence; otherwise local mappings for the vendor drug codes (JP_DRUG_SYNTHETIC) derived from the ATC code."
   },
   "cdm_source": {
    "source": "pipeline",
-   "notebook": "14-omop54-etl-japan-claims",
+   "notebook": "20-omop54-load (sources/japan_claims/stage.sql)",
    "logic": "Describes this CDM instance: synthetic Japanese claims, CDM v5.4."
   },
   "metadata": {
    "source": "pipeline",
    "notebook": "2-omop54-cdm-setup",
    "logic": "Records the OMOP CDM version (5.4, concept 756265)."
+  },
+  "observation": {
+   "source": "japan_claims_bronze.diagnoses (codes in the Observation domain)",
+   "notebook": "20-omop54-load (STEM)",
+   "logic": "Diagnosis codes whose standard concept is in the Observation domain."
+  },
+  "condition_era": {
+   "source": "condition_occurrence",
+   "notebook": "22-omop54-derive-eras",
+   "logic": "OHDSI condition era logic (30-day persistence window), standard concepts only."
+  },
+  "drug_era": {
+   "source": "drug_exposure",
+   "notebook": "22-omop54-derive-eras",
+   "logic": "OHDSI drug era logic at RxNorm / RxNorm Extension ingredient level (30-day gap)."
   }
  },
- "code_maps": [
-  {
-   "bronze_table": "diagnoses",
-   "code_column": "icd10_code",
-   "description_column": "disease_name_ja",
-   "patient_column": "member_id",
-   "source_vocabulary_id": "ICD10",
-   "mapping": "vocabulary",
-   "target_tables": "condition_occurrence",
-   "filter": "coalesce(suspected_flag, 0) <> 1"
-  },
-  {
-   "bronze_table": "drugs",
-   "code_column": "drug_code",
-   "description_column": "drug_name_ja",
-   "patient_column": "member_id",
-   "source_vocabulary_id": "JP_DRUG_SYNTHETIC",
-   "mapping": "source_to_concept_map",
-   "target_tables": "drug_exposure"
-  }
- ],
  "genie": {
   "instructions": "This CDM holds synthetic Japanese claims. Disease and drug names in the source are Japanese and are kept after ' | ' in condition_source_value and drug_source_value. Some Japanese diagnoses have no standard concept (condition_concept_id = 0), for example 肩こり. When a user asks about a condition or drug by a Japanese name, search the source value with ILIKE '%<name>%' as well as the standard concepts, and report the source-value result when no standard concept matches. Answer in the language of the question.",
   "examples": [

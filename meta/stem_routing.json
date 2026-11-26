@@ -1,0 +1,128 @@
+{
+ "description": "STEM routing for 20-omop54-load. Each staged event is resolved to standard concepts and written to the CDM table of the standard concept's domain (unmapped events: the event's default_domain). Column expressions are Spark SQL over the stem columns; CDM columns not listed are NULL. person_id and the table id are filled by the loader. tests/check_cdm_conformance.py validates every column name against the OHDSI v5.4 specification.",
+ "domain_tables": {
+  "Condition": "condition_occurrence",
+  "Drug": "drug_exposure",
+  "Procedure": "procedure_occurrence",
+  "Measurement": "measurement",
+  "Observation": "observation",
+  "Device": "device_exposure"
+ },
+ "fallback_table": "observation",
+ "tables": {
+  "condition_occurrence": {
+   "id": "condition_occurrence_id",
+   "columns": {
+    "condition_concept_id": "concept_id",
+    "condition_start_date": "start_date",
+    "condition_start_datetime": "start_datetime",
+    "condition_end_date": "end_date",
+    "condition_end_datetime": "end_datetime",
+    "condition_type_concept_id": "type_concept_id",
+    "condition_status_concept_id": "condition_status_concept_id",
+    "stop_reason": "stop_reason",
+    "visit_occurrence_id": "visit_occurrence_id",
+    "condition_source_value": "source_value",
+    "condition_source_concept_id": "source_concept_id",
+    "condition_status_source_value": "condition_status_source_value"
+   }
+  },
+  "drug_exposure": {
+   "id": "drug_exposure_id",
+   "columns": {
+    "drug_concept_id": "concept_id",
+    "drug_exposure_start_date": "start_date",
+    "drug_exposure_start_datetime": "start_datetime",
+    "drug_exposure_end_date": "coalesce(end_date, date_add(start_date, greatest(coalesce(days_supply, 1), 1) - 1))",
+    "drug_exposure_end_datetime": "end_datetime",
+    "verbatim_end_date": "verbatim_end_date",
+    "drug_type_concept_id": "type_concept_id",
+    "stop_reason": "stop_reason",
+    "refills": "refills",
+    "quantity": "quantity",
+    "days_supply": "days_supply",
+    "sig": "sig",
+    "lot_number": "lot_number",
+    "visit_occurrence_id": "visit_occurrence_id",
+    "drug_source_value": "source_value",
+    "drug_source_concept_id": "source_concept_id",
+    "route_source_value": "route_source_value",
+    "dose_unit_source_value": "dose_unit_source_value"
+   }
+  },
+  "procedure_occurrence": {
+   "id": "procedure_occurrence_id",
+   "columns": {
+    "procedure_concept_id": "concept_id",
+    "procedure_date": "start_date",
+    "procedure_datetime": "start_datetime",
+    "procedure_end_date": "end_date",
+    "procedure_end_datetime": "end_datetime",
+    "procedure_type_concept_id": "type_concept_id",
+    "quantity": "quantity",
+    "visit_occurrence_id": "visit_occurrence_id",
+    "procedure_source_value": "source_value",
+    "procedure_source_concept_id": "source_concept_id",
+    "modifier_source_value": "modifier_source_value"
+   }
+  },
+  "measurement": {
+   "id": "measurement_id",
+   "columns": {
+    "measurement_concept_id": "concept_id",
+    "measurement_date": "start_date",
+    "measurement_datetime": "start_datetime",
+    "measurement_time": "date_format(start_datetime, 'HH:mm:ss')",
+    "measurement_type_concept_id": "type_concept_id",
+    "operator_concept_id": "operator_concept_id",
+    "value_as_number": "value_as_number",
+    "value_as_concept_id": "value_as_concept_id",
+    "unit_concept_id": "unit_concept_id",
+    "range_low": "range_low",
+    "range_high": "range_high",
+    "visit_occurrence_id": "visit_occurrence_id",
+    "measurement_source_value": "source_value",
+    "measurement_source_concept_id": "source_concept_id",
+    "unit_source_value": "unit_source_value",
+    "value_source_value": "value_source_value"
+   }
+  },
+  "observation": {
+   "id": "observation_id",
+   "columns": {
+    "observation_concept_id": "concept_id",
+    "observation_date": "start_date",
+    "observation_datetime": "start_datetime",
+    "observation_type_concept_id": "type_concept_id",
+    "value_as_number": "value_as_number",
+    "value_as_string": "substr(value_as_string, 1, 60)",
+    "value_as_concept_id": "value_as_concept_id",
+    "unit_concept_id": "unit_concept_id",
+    "visit_occurrence_id": "visit_occurrence_id",
+    "observation_source_value": "source_value",
+    "observation_source_concept_id": "source_concept_id",
+    "unit_source_value": "unit_source_value",
+    "qualifier_source_value": "qualifier_source_value",
+    "value_source_value": "value_source_value"
+   }
+  },
+  "device_exposure": {
+   "id": "device_exposure_id",
+   "columns": {
+    "device_concept_id": "concept_id",
+    "device_exposure_start_date": "start_date",
+    "device_exposure_start_datetime": "start_datetime",
+    "device_exposure_end_date": "end_date",
+    "device_exposure_end_datetime": "end_datetime",
+    "device_type_concept_id": "type_concept_id",
+    "unique_device_id": "unique_device_id",
+    "quantity": "quantity",
+    "visit_occurrence_id": "visit_occurrence_id",
+    "device_source_value": "source_value",
+    "device_source_concept_id": "source_concept_id",
+    "unit_concept_id": "unit_concept_id",
+    "unit_source_value": "unit_source_value"
+   }
+  }
+ }
+}

@@ -7224,5 +7224,481 @@
     }
    }
   }
+ ],
+ "dataset_thresholds_pct": {
+  "isStandardValidConcept": 0.0,
+  "plausibleAfterBirth": 1.0,
+  "plausibleBeforeDeath": 1.0,
+  "withinObservationPeriod": 5.0
+ },
+ "dataset_checks": [
+  {
+   "table": "observation_period",
+   "column": "observation_period_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "observation_period.observation_period_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.observation_period_start_date) < p.year_of_birth) AS num_violated, count(x.observation_period_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.observation_period x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "observation_period",
+   "column": "observation_period_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "observation_period.observation_period_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.observation_period_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.observation_period_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.observation_period x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "visit_occurrence",
+   "column": "visit_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "visit_occurrence.visit_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.visit_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.visit_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.visit_occurrence x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.visit_concept_id"
+  },
+  {
+   "table": "visit_occurrence",
+   "column": "visit_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "visit_occurrence.visit_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.visit_start_date) < p.year_of_birth) AS num_violated, count(x.visit_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.visit_occurrence x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "visit_occurrence",
+   "column": "visit_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "visit_occurrence.visit_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.visit_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.visit_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.visit_occurrence x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "visit_occurrence",
+   "column": "visit_start_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "visit_occurrence.visit_start_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.visit_start_date IS NOT NULL THEN x.visit_occurrence_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.visit_occurrence_id END) AS num_violated, count(DISTINCT CASE WHEN x.visit_start_date IS NOT NULL THEN x.visit_occurrence_id END) AS num_denominator FROM {catalog}.{cdm_schema}.visit_occurrence x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.visit_start_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "visit_detail",
+   "column": "visit_detail_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "visit_detail.visit_detail_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.visit_detail_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.visit_detail_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.visit_detail x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.visit_detail_concept_id"
+  },
+  {
+   "table": "visit_detail",
+   "column": "visit_detail_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "visit_detail.visit_detail_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.visit_detail_start_date) < p.year_of_birth) AS num_violated, count(x.visit_detail_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.visit_detail x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "visit_detail",
+   "column": "visit_detail_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "visit_detail.visit_detail_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.visit_detail_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.visit_detail_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.visit_detail x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "visit_detail",
+   "column": "visit_detail_start_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "visit_detail.visit_detail_start_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.visit_detail_start_date IS NOT NULL THEN x.visit_detail_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.visit_detail_id END) AS num_violated, count(DISTINCT CASE WHEN x.visit_detail_start_date IS NOT NULL THEN x.visit_detail_id END) AS num_denominator FROM {catalog}.{cdm_schema}.visit_detail x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.visit_detail_start_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "condition_occurrence",
+   "column": "condition_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "condition_occurrence.condition_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.condition_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.condition_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.condition_occurrence x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.condition_concept_id"
+  },
+  {
+   "table": "condition_occurrence",
+   "column": "condition_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "condition_occurrence.condition_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.condition_start_date) < p.year_of_birth) AS num_violated, count(x.condition_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.condition_occurrence x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "condition_occurrence",
+   "column": "condition_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "condition_occurrence.condition_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.condition_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.condition_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.condition_occurrence x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "condition_occurrence",
+   "column": "condition_start_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "condition_occurrence.condition_start_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.condition_start_date IS NOT NULL THEN x.condition_occurrence_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.condition_occurrence_id END) AS num_violated, count(DISTINCT CASE WHEN x.condition_start_date IS NOT NULL THEN x.condition_occurrence_id END) AS num_denominator FROM {catalog}.{cdm_schema}.condition_occurrence x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.condition_start_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "drug_exposure",
+   "column": "drug_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "drug_exposure.drug_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.drug_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.drug_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.drug_exposure x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.drug_concept_id"
+  },
+  {
+   "table": "drug_exposure",
+   "column": "drug_exposure_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "drug_exposure.drug_exposure_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.drug_exposure_start_date) < p.year_of_birth) AS num_violated, count(x.drug_exposure_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.drug_exposure x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "drug_exposure",
+   "column": "drug_exposure_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "drug_exposure.drug_exposure_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.drug_exposure_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.drug_exposure_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.drug_exposure x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "drug_exposure",
+   "column": "drug_exposure_start_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "drug_exposure.drug_exposure_start_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.drug_exposure_start_date IS NOT NULL THEN x.drug_exposure_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.drug_exposure_id END) AS num_violated, count(DISTINCT CASE WHEN x.drug_exposure_start_date IS NOT NULL THEN x.drug_exposure_id END) AS num_denominator FROM {catalog}.{cdm_schema}.drug_exposure x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.drug_exposure_start_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "procedure_occurrence",
+   "column": "procedure_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "procedure_occurrence.procedure_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.procedure_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.procedure_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.procedure_occurrence x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.procedure_concept_id"
+  },
+  {
+   "table": "procedure_occurrence",
+   "column": "procedure_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "procedure_occurrence.procedure_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.procedure_date) < p.year_of_birth) AS num_violated, count(x.procedure_date) AS num_denominator FROM {catalog}.{cdm_schema}.procedure_occurrence x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "procedure_occurrence",
+   "column": "procedure_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "procedure_occurrence.procedure_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.procedure_date > date_add(dd.death_date, 60)) AS num_violated, count(x.procedure_date) AS num_denominator FROM {catalog}.{cdm_schema}.procedure_occurrence x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "procedure_occurrence",
+   "column": "procedure_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "procedure_occurrence.procedure_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.procedure_date IS NOT NULL THEN x.procedure_occurrence_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.procedure_occurrence_id END) AS num_violated, count(DISTINCT CASE WHEN x.procedure_date IS NOT NULL THEN x.procedure_occurrence_id END) AS num_denominator FROM {catalog}.{cdm_schema}.procedure_occurrence x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.procedure_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "device_exposure",
+   "column": "device_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "device_exposure.device_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.device_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.device_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.device_exposure x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.device_concept_id"
+  },
+  {
+   "table": "device_exposure",
+   "column": "device_exposure_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "device_exposure.device_exposure_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.device_exposure_start_date) < p.year_of_birth) AS num_violated, count(x.device_exposure_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.device_exposure x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "device_exposure",
+   "column": "device_exposure_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "device_exposure.device_exposure_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.device_exposure_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.device_exposure_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.device_exposure x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "device_exposure",
+   "column": "device_exposure_start_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "device_exposure.device_exposure_start_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.device_exposure_start_date IS NOT NULL THEN x.device_exposure_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.device_exposure_id END) AS num_violated, count(DISTINCT CASE WHEN x.device_exposure_start_date IS NOT NULL THEN x.device_exposure_id END) AS num_denominator FROM {catalog}.{cdm_schema}.device_exposure x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.device_exposure_start_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "measurement",
+   "column": "measurement_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "measurement.measurement_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.measurement_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.measurement_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.measurement x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.measurement_concept_id"
+  },
+  {
+   "table": "measurement",
+   "column": "measurement_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "measurement.measurement_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.measurement_date) < p.year_of_birth) AS num_violated, count(x.measurement_date) AS num_denominator FROM {catalog}.{cdm_schema}.measurement x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "measurement",
+   "column": "measurement_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "measurement.measurement_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.measurement_date > date_add(dd.death_date, 60)) AS num_violated, count(x.measurement_date) AS num_denominator FROM {catalog}.{cdm_schema}.measurement x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "measurement",
+   "column": "measurement_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "measurement.measurement_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.measurement_date IS NOT NULL THEN x.measurement_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.measurement_id END) AS num_violated, count(DISTINCT CASE WHEN x.measurement_date IS NOT NULL THEN x.measurement_id END) AS num_denominator FROM {catalog}.{cdm_schema}.measurement x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.measurement_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "observation",
+   "column": "observation_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "observation.observation_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.observation_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.observation_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.observation x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.observation_concept_id"
+  },
+  {
+   "table": "observation",
+   "column": "observation_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "observation.observation_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.observation_date) < p.year_of_birth) AS num_violated, count(x.observation_date) AS num_denominator FROM {catalog}.{cdm_schema}.observation x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "observation",
+   "column": "observation_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "observation.observation_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.observation_date > date_add(dd.death_date, 60)) AS num_violated, count(x.observation_date) AS num_denominator FROM {catalog}.{cdm_schema}.observation x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "observation",
+   "column": "observation_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "observation.observation_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.observation_date IS NOT NULL THEN x.observation_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.observation_id END) AS num_violated, count(DISTINCT CASE WHEN x.observation_date IS NOT NULL THEN x.observation_id END) AS num_denominator FROM {catalog}.{cdm_schema}.observation x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.observation_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "death",
+   "column": "death_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "death.death_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.death_date) < p.year_of_birth) AS num_violated, count(x.death_date) AS num_denominator FROM {catalog}.{cdm_schema}.death x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "note",
+   "column": "note_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "note.note_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.note_date) < p.year_of_birth) AS num_violated, count(x.note_date) AS num_denominator FROM {catalog}.{cdm_schema}.note x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "note",
+   "column": "note_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "note.note_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.note_date > date_add(dd.death_date, 60)) AS num_violated, count(x.note_date) AS num_denominator FROM {catalog}.{cdm_schema}.note x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "note",
+   "column": "note_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "note.note_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.note_date IS NOT NULL THEN x.note_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.note_id END) AS num_violated, count(DISTINCT CASE WHEN x.note_date IS NOT NULL THEN x.note_id END) AS num_denominator FROM {catalog}.{cdm_schema}.note x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.note_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "specimen",
+   "column": "specimen_concept_id",
+   "dqd_check": "isStandardValidConcept",
+   "criticality": "error",
+   "threshold_pct": 0.0,
+   "name": "specimen.specimen_concept_id.isStandardValidConcept",
+   "sql": "SELECT count_if(x.specimen_concept_id <> 0 AND NOT (c.standard_concept <=> 'S' AND coalesce(c.invalid_reason, '') = '')) AS num_violated, count(x.specimen_concept_id) AS num_denominator FROM {catalog}.{cdm_schema}.specimen x LEFT JOIN {catalog}.{cdm_schema}.concept c ON c.concept_id = x.specimen_concept_id"
+  },
+  {
+   "table": "specimen",
+   "column": "specimen_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "specimen.specimen_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.specimen_date) < p.year_of_birth) AS num_violated, count(x.specimen_date) AS num_denominator FROM {catalog}.{cdm_schema}.specimen x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "specimen",
+   "column": "specimen_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "specimen.specimen_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.specimen_date > date_add(dd.death_date, 60)) AS num_violated, count(x.specimen_date) AS num_denominator FROM {catalog}.{cdm_schema}.specimen x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "specimen",
+   "column": "specimen_date",
+   "dqd_check": "withinObservationPeriod",
+   "criticality": "warn",
+   "threshold_pct": 5.0,
+   "name": "specimen.specimen_date.withinObservationPeriod",
+   "sql": "SELECT count(DISTINCT CASE WHEN x.specimen_date IS NOT NULL THEN x.specimen_id END) - count(DISTINCT CASE WHEN op.person_id IS NOT NULL THEN x.specimen_id END) AS num_violated, count(DISTINCT CASE WHEN x.specimen_date IS NOT NULL THEN x.specimen_id END) AS num_denominator FROM {catalog}.{cdm_schema}.specimen x LEFT JOIN {catalog}.{cdm_schema}.observation_period op ON op.person_id = x.person_id AND x.specimen_date BETWEEN op.observation_period_start_date AND op.observation_period_end_date"
+  },
+  {
+   "table": "payer_plan_period",
+   "column": "payer_plan_period_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "payer_plan_period.payer_plan_period_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.payer_plan_period_start_date) < p.year_of_birth) AS num_violated, count(x.payer_plan_period_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.payer_plan_period x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "payer_plan_period",
+   "column": "payer_plan_period_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "payer_plan_period.payer_plan_period_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.payer_plan_period_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.payer_plan_period_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.payer_plan_period x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "drug_era",
+   "column": "drug_era_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "drug_era.drug_era_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.drug_era_start_date) < p.year_of_birth) AS num_violated, count(x.drug_era_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.drug_era x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "drug_era",
+   "column": "drug_era_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "drug_era.drug_era_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.drug_era_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.drug_era_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.drug_era x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "dose_era",
+   "column": "dose_era_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "dose_era.dose_era_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.dose_era_start_date) < p.year_of_birth) AS num_violated, count(x.dose_era_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.dose_era x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "dose_era",
+   "column": "dose_era_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "dose_era.dose_era_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.dose_era_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.dose_era_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.dose_era x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "condition_era",
+   "column": "condition_era_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "condition_era.condition_era_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.condition_era_start_date) < p.year_of_birth) AS num_violated, count(x.condition_era_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.condition_era x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "condition_era",
+   "column": "condition_era_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "condition_era.condition_era_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.condition_era_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.condition_era_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.condition_era x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  },
+  {
+   "table": "episode",
+   "column": "episode_start_date",
+   "dqd_check": "plausibleAfterBirth",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "episode.episode_start_date.plausibleAfterBirth",
+   "sql": "SELECT count_if(year(x.episode_start_date) < p.year_of_birth) AS num_violated, count(x.episode_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.episode x JOIN {catalog}.{cdm_schema}.person p ON p.person_id = x.person_id"
+  },
+  {
+   "table": "episode",
+   "column": "episode_start_date",
+   "dqd_check": "plausibleBeforeDeath",
+   "criticality": "warn",
+   "threshold_pct": 1.0,
+   "name": "episode.episode_start_date.plausibleBeforeDeath",
+   "sql": "SELECT count_if(x.episode_start_date > date_add(dd.death_date, 60)) AS num_violated, count(x.episode_start_date) AS num_denominator FROM {catalog}.{cdm_schema}.episode x LEFT JOIN (SELECT person_id, min(death_date) AS death_date FROM {catalog}.{cdm_schema}.death GROUP BY person_id) dd ON dd.person_id = x.person_id"
+  }
  ]
 }

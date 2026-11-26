@@ -11,7 +11,8 @@
 # MAGIC | `bronze_schema` | `synthea_bronze` | Raw Synthea tables and the landing volume |
 # MAGIC | `dq_schema` | `omop54_dq` | Data quality results |
 # MAGIC | `landing_volume` | `landing` | UC Volume (in `bronze_schema`) for downloaded CSV files |
-# MAGIC | `meta_schema` | `omop54_meta` | Metadata and context: data dictionary, profiles, mapping coverage and worklist, metric views |
+# MAGIC | `meta_schema` | `omop54_meta` | Metadata and context: data dictionary, profiles, mapping coverage and worklist, metric views, key maps, mapping review |
+# MAGIC | `stage_schema` | `omop54_stage` | STEM staging tables written by the generic loader |
 # MAGIC
 # MAGIC This replaces the v5.3.1 accelerator's `/tmp/<project>_configs.json` hand-off, which does not work across serverless tasks.
 
@@ -23,6 +24,7 @@ dbutils.widgets.text("bronze_schema", "synthea_bronze", "03 bronze_schema")
 dbutils.widgets.text("dq_schema", "omop54_dq", "04 dq_schema")
 dbutils.widgets.text("landing_volume", "landing", "05 landing_volume")
 dbutils.widgets.text("meta_schema", "omop54_meta", "06 meta_schema")
+dbutils.widgets.text("stage_schema", "omop54_stage", "07 stage_schema")
 
 catalog = dbutils.widgets.get("catalog").strip()
 cdm_schema = dbutils.widgets.get("cdm_schema").strip()
@@ -30,6 +32,7 @@ bronze_schema = dbutils.widgets.get("bronze_schema").strip()
 dq_schema = dbutils.widgets.get("dq_schema").strip()
 landing_volume = dbutils.widgets.get("landing_volume").strip()
 meta_schema = dbutils.widgets.get("meta_schema").strip()
+stage_schema = dbutils.widgets.get("stage_schema").strip()
 
 CDM_VERSION = "5.4"
 

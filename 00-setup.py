@@ -21,6 +21,7 @@ for schema, comment in [
     (bronze_schema, "Raw Synthea synthetic EHR tables (bronze) and the landing volume for downloaded files"),
     (dq_schema, "Data quality results for the OMOP CDM v5.4 tables (DQX checks and OHDSI DQD-style metrics)"),
     (meta_schema, "Metadata and context for the OMOP CDM: data dictionary, profiles, mapping coverage, mapping worklist and metric views"),
+    (stage_schema, "STEM staging for the OMOP CDM: source events with resolved concepts and target tables (working data)"),
 ]:
     spark.sql(f"CREATE SCHEMA IF NOT EXISTS {fq(catalog, schema)} COMMENT '{comment}'")
 
