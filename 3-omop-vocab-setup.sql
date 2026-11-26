@@ -16,7 +16,7 @@
 
 -- DBTITLE 1, config
 -- MAGIC %python
--- MAGIC omop_version="OMOP531"
+-- MAGIC omop_version="OMOP54"
 -- MAGIC project_name='omop-cdm-100K'
 -- MAGIC 
 -- MAGIC 
@@ -37,17 +37,25 @@
 
 -- MAGIC %python
 -- MAGIC 
--- MAGIC from pyspark.sql.functions import to_date
+-- MAGIC from pyspark.sql.functions import to_date, col, lit
 -- MAGIC spark.sql("set spark.sql.legacy.timeParserPolicy=LEGACY")
 -- MAGIC spark.sql("set spark.sql.legacy.parquet.datetimeRebaseModeInWrite=LEGACY")
--- MAGIC 
+-- MAGIC
 -- MAGIC tablelist = ["CONCEPT","VOCABULARY","CONCEPT_ANCESTOR","CONCEPT_RELATIONSHIP","RELATIONSHIP","CONCEPT_SYNONYM","DOMAIN","CONCEPT_CLASS","DRUG_STRENGTH"]
 -- MAGIC for table in tablelist:
 -- MAGIC   df = spark.read.csv(f'{vocab_s3_path}/{table}.csv.gz', inferSchema=True, header=True, dateFormat="yyyy-MM-dd")
 -- MAGIC   if table in ["CONCEPT","CONCEPT_RELATIONSHIP","DRUG_STRENGTH"] :
 -- MAGIC     df = df.withColumn('valid_start_date', to_date(df.valid_start_date,'yyyy-MM-dd')).withColumn('valid_end_date', to_date(df.valid_end_date,'yyyy-MM-dd'))
--- MAGIC     
--- MAGIC   df.write.format('delta').mode('overwrite').option('overwriteSchema','true').saveAsTable(omop_version+'.'+table)
+-- MAGIC
+-- MAGIC   # Keep the table definitions from 2-omop54-cdm-setup (v5.4 types plus OHDSI table/column comments).
+-- MAGIC   # Align the CSV to the target schema by column name, then overwrite the data only.
+-- MAGIC   target_schema = spark.table(f"{omop_version}.{table}").schema
+-- MAGIC   src_cols = {c.lower(): c for c in df.columns}
+-- MAGIC   df = df.select([
+-- MAGIC     (col(src_cols[f.name.lower()]) if f.name.lower() in src_cols else lit(None)).cast(f.dataType).alias(f.name)
+-- MAGIC     for f in target_schema
+-- MAGIC   ])
+-- MAGIC   df.write.insertInto(f"{omop_version}.{table}", overwrite=True)
 
 -- COMMAND ----------
 
