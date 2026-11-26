@@ -1,0 +1,125 @@
+# Databricks Asset Bundle for the OMOP CDM v5.4 solution accelerator.
+#
+# Deploy and run (serverless jobs + Unity Catalog):
+#   databricks bundle deploy -p <profile> --var catalog=<existing_catalog>
+#   databricks bundle run omop_cdm_pipeline -p <profile> --var catalog=<existing_catalog>
+#
+# Quick test on a 10% patient sample:
+#   databricks bundle deploy -p <profile> --var catalog=<catalog> --var patient_sample_pct=10
+bundle:
+  name: omop-cdm
+
+variables:
+  catalog:
+    description: Existing Unity Catalog catalog for all OMOP schemas (you need USE CATALOG and CREATE SCHEMA on it)
+    default: main
+  cdm_schema:
+    description: Schema for the OMOP CDM v5.4 tables (dropped and recreated by 2-omop54-cdm-setup)
+    default: omop54
+  bronze_schema:
+    description: Schema for raw Synthea tables and the landing volume
+    default: synthea_bronze
+  dq_schema:
+    description: Schema for data quality results
+    default: omop54_dq
+  landing_volume:
+    description: UC Volume (in bronze_schema) for downloaded CSV files
+    default: landing
+  patient_sample_pct:
+    description: Percentage of Synthea patients to load (1-100), sampled consistently across tables
+    default: "100"
+  fail_on_error:
+    description: Fail the job when an error-level data quality check fails
+    default: "false"
+  meta_schema:
+    description: Schema for metadata and context (data dictionary, profiles, mapping coverage and worklist, metric views)
+    default: omop54_meta
+  data_origin:
+    description: "Tag written on every table: synthetic, real_world_data or test"
+    default: synthetic
+
+resources:
+  jobs:
+    omop_cdm_pipeline:
+      name: OMOP CDM v5.4 accelerator
+      description: >-
+        Synthea synthetic EHR -> bronze -> OMOP CDM v5.4 (Unity Catalog) with vocabulary, ETL,
+        DQX data quality gate and example analyses. Runs on serverless compute.
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalog
+          default: ${var.catalog}
+        - name: cdm_schema
+          default: ${var.cdm_schema}
+        - name: bronze_schema
+          default: ${var.bronze_schema}
+        - name: dq_schema
+          default: ${var.dq_schema}
+        - name: landing_volume
+          default: ${var.landing_volume}
+        - name: patient_sample_pct
+          default: ${var.patient_sample_pct}
+        - name: fail_on_error
+          default: ${var.fail_on_error}
+        - name: meta_schema
+          default: ${var.meta_schema}
+        - name: data_origin
+          default: ${var.data_origin}
+        - name: etl_run_id
+          default: "{{job.run_id}}"
+      tasks:
+        - task_key: setup
+          notebook_task:
+            notebook_path: ./00-setup.py
+        - task_key: download_data
+          depends_on: [{ task_key: setup }]
+          notebook_task:
+            notebook_path: ./01-download-data.py
+          timeout_seconds: 7200
+        - task_key: ingest_synthea
+          depends_on: [{ task_key: download_data }]
+          notebook_task:
+            notebook_path: ./1-data-ingest.py
+        - task_key: cdm_setup
+          depends_on: [{ task_key: ingest_synthea }]
+          notebook_task:
+            notebook_path: ./2-omop54-cdm-setup.sql
+        - task_key: vocab_setup
+          depends_on: [{ task_key: cdm_setup }]
+          notebook_task:
+            notebook_path: ./3-omop-vocab-setup.sql
+        - task_key: etl_synthea_to_omop
+          depends_on: [{ task_key: vocab_setup }]
+          notebook_task:
+            notebook_path: ./4-omop54-etl-synthea.sql
+        - task_key: data_quality
+          depends_on: [{ task_key: etl_synthea_to_omop }]
+          notebook_task:
+            notebook_path: ./8-omop54-data-quality.py
+        - task_key: metadata_context
+          depends_on: [{ task_key: data_quality }]
+          notebook_task:
+            notebook_path: ./9-omop54-metadata-context.py
+        - task_key: genie_space
+          depends_on: [{ task_key: metadata_context }]
+          notebook_task:
+            notebook_path: ./10-omop54-genie-space.py
+        - task_key: cohort_chf
+          depends_on: [{ task_key: etl_synthea_to_omop }]
+          notebook_task:
+            notebook_path: ./5-CHF-cohort-building.py
+        - task_key: drug_analysis
+          depends_on: [{ task_key: etl_synthea_to_omop }]
+          notebook_task:
+            notebook_path: ./6-drug-analysis.py
+        - task_key: sample_queries
+          depends_on: [{ task_key: etl_synthea_to_omop }]
+          notebook_task:
+            notebook_path: ./7-sample-omop-queries.sql
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production
