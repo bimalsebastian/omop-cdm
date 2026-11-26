@@ -5,9 +5,11 @@
 -- COMMAND ----------
 
 -- MAGIC %md
--- MAGIC # ETL: Synthea to OMOP531
--- MAGIC Now that all tables and schemas are defined, we need to ETL the data from the source to OMOP model. Note that ETL process is heavily dependent on the source data model which varies from institution to institution. Arguably writing the ETL is the most time consuming part of the process. 
--- MAGIC In this notebook, we use an example ETL, based on [OHDSI/ETL-Synthea](https://github.com/OHDSI/ETL-Synthea) repository, for mapping from synthea model to OMOP to populate a subset of OMOP tables as a point of reference for benchmarking. Also, we provide example notebooks for data analysis on the resulting omop tables using SQL, python and R. 
+-- MAGIC # ETL: Synthea to OMOP CDM v5.4
+-- MAGIC Now that all tables and schemas are defined, we need to ETL the data from the source to OMOP model. Note that ETL process is heavily dependent on the source data model which varies from institution to institution. Arguably writing the ETL is the most time consuming part of the process.
+-- MAGIC In this notebook, we use an example ETL, based on [OHDSI/ETL-Synthea](https://github.com/OHDSI/ETL-Synthea) repository, for mapping from synthea model to OMOP to populate a subset of OMOP tables as a point of reference for benchmarking. Also, we provide example notebooks for data analysis on the resulting omop tables using SQL, python and R.
+-- MAGIC
+-- MAGIC **CDM v5.4 notes.** The inserts below are positional, so each SELECT lists values in the v5.4 column order (see `2-omop54-cdm-setup.sql`). Type concepts follow the v5.4 standard Type Concept vocabulary used by OHDSI ETL-Synthea (`inst/sql/sql_server/cdm_version/v540`): 32827 *EHR encounter record*, 32838 *EHR prescription*, and 32882 for the observation period type. Run `python3 tests/check_cdm_conformance.py` after any change to an insert.
 
 -- COMMAND ----------
 
@@ -20,7 +22,7 @@
 -- MAGIC import json
 -- MAGIC 
 -- MAGIC project_name='omop-cdm-100K'
--- MAGIC omop_version="OMOP531"
+-- MAGIC omop_version="OMOP54"
 -- MAGIC  
 -- MAGIC with open(f'/tmp/{project_name}_configs.json','r') as f:
 -- MAGIC     paths = json.load(f)
@@ -471,7 +473,7 @@ SELECT
   person_id,
   start_date,
   end_date,
-  44814724 AS period_type_concept_id
+  32882 AS period_type_concept_id -- v5.4 Type Concept (was 44814724)
 FROM
   (
     SELECT
@@ -521,15 +523,15 @@ select
   av.visit_start_date,
   av.visit_end_date,
   av.visit_end_date,
-  44818517,
+  32827 AS visit_type_concept_id, -- EHR encounter record (was 44818517)
   0,
   null,
   av.encounter_id,
   0,
-  0,
-  NULL,
-  0,
-  NULL,
+  0 AS admitted_from_concept_id,      -- v5.4 rename of admitting_source_concept_id
+  NULL AS admitted_from_source_value, -- v5.4 rename of admitting_source_value
+  0 AS discharged_to_concept_id,      -- v5.4 rename of discharge_to_concept_id
+  NULL AS discharged_to_source_value, -- v5.4 rename of discharge_to_source_value
   lag(visit_occurrence_id) over(
     partition by p.person_id
     order by
@@ -572,7 +574,7 @@ select
   c.start,
   c.stop,
   c.stop,
-  32020,
+  32827, -- condition_type_concept_id: EHR encounter record (was 32020)
   null,
   0,
   fv.visit_occurrence_id_new AS visit_occurrence_id,
@@ -633,7 +635,10 @@ visit_detail_id,
 measurement_source_value,
 measurement_source_concept_id,
 unit_source_value,
-value_source_value
+unit_source_concept_id,
+value_source_value,
+measurement_event_id,
+meas_event_field_concept_id
 from (
 select
   p.person_id,
@@ -641,7 +646,7 @@ select
   pr.start AS measurement_date,
   pr.start AS measurement_datetime,
   pr.start AS measurement_time,
-  5001 AS measurement_type_concept_id,
+  32827 AS measurement_type_concept_id, -- EHR encounter record (was 5001)
   0 as operator_concept_id,
   null as value_as_number,
   0 as value_as_concept_id,
@@ -654,7 +659,10 @@ select
   pr.code AS measurement_source_value,
   coalesce(srctosrcvm.source_concept_id,0) AS measurement_source_concept_id,
   null as unit_source_value,
-  null as value_source_value
+  null as value_source_value,
+  cast(null as bigint) as unit_source_concept_id,      -- new in v5.4
+  cast(null as bigint) as measurement_event_id,        -- new in v5.4
+  cast(null as bigint) as meas_event_field_concept_id  -- new in v5.4
 from procedures pr
 inner join source_to_standard_vocab_map  srctostdvm
   on srctostdvm.source_code             = pr.code
@@ -676,7 +684,7 @@ select
   o.date,
   o.date,
   o.date,
-  5001,
+  32827, -- measurement_type_concept_id: EHR encounter record (was 5001)
   0,
   nanvl(cast(o.value as float), null) as value_as_number,
   coalesce(srcmap2.target_concept_id,0) AS value_as_concept_id,
@@ -689,7 +697,10 @@ select
   o.code AS measurement_source_value,
   coalesce(srctosrcvm.source_concept_id,0) AS measurement_source_concept_id,
   o.units AS unit_source_value,
-  o.value AS value_source_value
+  o.value AS value_source_value,
+  cast(null as bigint) as unit_source_concept_id,      -- new in v5.4
+  cast(null as bigint) as measurement_event_id,        -- new in v5.4
+  cast(null as bigint) as meas_event_field_concept_id  -- new in v5.4
 from observations o
 inner join source_to_standard_vocab_map  srctostdvm
   on srctostdvm.source_code             = o.code
@@ -739,7 +750,9 @@ SELECT
   coalesce(srctostdvm.target_concept_id, 0) as target_concept_id,
   pr.start,
   pr.start,
-  38000275,
+  pr.stop AS procedure_end_date,     -- new in v5.4
+  pr.stop AS procedure_end_datetime, -- new in v5.4
+  32827,                             -- procedure_type_concept_id: EHR encounter record (was 38000275)
   0,
   null,
   0,
@@ -813,7 +826,7 @@ select
   coalesce(c.stop,c.start) AS drug_exposure_end_date,
   coalesce(c.stop,c.start) AS drug_exposure_end_datetime,
   c.stop AS verbatim_end_date,
-  581452 as drug_type_concept_id,
+  32827 as drug_type_concept_id, -- EHR encounter record (was 581452)
   null as  stop_reason,
   0 as refills,
   0 as quantity,
@@ -851,7 +864,7 @@ select
   coalesce(m.stop,m.start),
   coalesce(m.stop,m.start),
   m.stop,
-  38000177,
+  32838, -- drug_type_concept_id: EHR prescription (was 38000177)
   null,
   0,
   0,
@@ -889,7 +902,7 @@ select
   i.date,
   i.date,
   i.date,
-  581452,
+  32827, -- drug_type_concept_id: EHR encounter record (was 581452)
   null,
   0,
   0,
@@ -1198,10 +1211,11 @@ SELECT
 'Databricks HLS',
 'SyntheaTM is a Synthetic Patient Population Simulator. The goal is to output synthetic, realistic (but not real), patient data and associated health records in a variety of formats.',
 'https://synthetichealth.github.io/synthea/',
-'https://github.com/databricks/hls-solution-accelerators/',
+'https://github.com/databricks-industry-solutions/omop-cdm',
 current_date(), -- NB: Set this value to the day the source data was pulled
 current_date(), 
-'v5.3.1',
+'5.4',
+756265 AS cdm_version_concept_id, -- OMOP CDM Version 5.4 (new, required in v5.4)
 vocabulary_version
 from vocabulary 
 where vocabulary_id = 'None';

@@ -14,7 +14,7 @@
 # COMMAND ----------
 
 # MAGIC %sql
-# MAGIC USE omop531;
+# MAGIC USE omop54;
 
 # COMMAND ----------
 

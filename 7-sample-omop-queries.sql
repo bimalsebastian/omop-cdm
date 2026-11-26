@@ -12,15 +12,15 @@
 
 -- COMMAND ----------
 
-DESCRIBE DATABASE OMOP531
+DESCRIBE DATABASE OMOP54
 
 -- COMMAND ----------
 
-select * from omop531.source_to_standard_vocab_map
+select * from omop54.source_to_standard_vocab_map
 
 -- COMMAND ----------
 
-USE OMOP531
+USE OMOP54
 
 -- COMMAND ----------
 
