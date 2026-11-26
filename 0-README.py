@@ -111,6 +111,10 @@
 # MAGIC - **DQX data quality gate.** `8-omop54-data-quality` runs DQX checks generated from the OHDSI spec by `tools/generate_dq_checks.py`, in the OHDSI Data Quality Dashboard categories, and writes results history and quarantine tables. Set `fail_on_error=true` to block a release.
 # MAGIC - **ETL-contributed metadata and context.** `9-omop54-metadata-context` writes provenance, live statistics, DQ status, tags (including PHI risk), a data dictionary, mapping coverage, an unmapped source code worklist and metric views back to Unity Catalog. `10-omop54-genie-space` builds a Genie space on top. See [docs/METADATA_AND_CONTEXT.md](docs/METADATA_AND_CONTEXT.md).
 # MAGIC
+# MAGIC - **Oncology episodes.** `11-omop54-oncology-episodes` populates the new v5.4 `EPISODE` and `EPISODE_EVENT` tables: disease episodes (32528) per person and cancer site and treatment regimens (32531) with lines of therapy, linked to their diagnoses and drug exposures.
+# MAGIC - **Source profiles.** A source profile (`meta/source_profiles/*.json`) describes each feed: its data dictionary, the provenance of each CDM table and how source codes map to OMOP. Adding a feed means adding a profile and a dictionary; the metadata, coverage and worklist steps stay the same.
+# MAGIC - **Japanese claims example.** A second job runs a synthetic Japanese claims feed through the same pipeline into its own CDM schema (see the table above).
+# MAGIC
 # MAGIC **Status:** tested end to end on a serverless, Unity Catalog workspace with a 10% patient sample (about 9K patients): all 13 job tasks pass, the DQX gate reports no error-level failures in the clinical tables, and the Genie space answers OMOP questions correctly (for example, type 2 diabetes including all subtypes via `CONCEPT_ANCESTOR`). `EPISODE` and `EPISODE_EVENT` are created but not yet populated by the Synthea ETL; an oncology episode example is the next planned addition (see `UPGRADE_CDM_V54.md`).
 
 # COMMAND ----------

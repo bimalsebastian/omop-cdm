@@ -63,7 +63,6 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 
 | Item | Estimate | Notes |
 |---|---|---|
-| Oncology `EPISODE` / `EPISODE_EVENT` example from Synthea cancer modules | 5–10 days | Follow the OHDSI Oncology WG ETL OnRamp and the ETL-LambdaBuilder `ICD10CM_to_Episode_Mapping` / `MM_treatment_Episodes` guidance |
 | Write `visit_detail`, `observation`, `device_exposure`, `death`, `location`, `care_site`, `provider` from Synthea, as ETL-Synthea `v540` does | 3–5 days | The ETL writes 10 of 39 tables |
 | Lakeflow Declarative Pipelines for bronze to silver OMOP, with expectations; comments and properties declared on each table | 6–10 days | The DQX checks and metadata mechanisms carry over |
 | Full 100% (~90K patient) run and timing | 0.5 day | Tested so far with a 10% sample: the clean run of all 13 tasks took about 25 minutes on serverless |
@@ -90,7 +89,13 @@ Status: **phase 1 (CDM v5.4 schema and ETL) and phase 2 (Unity Catalog, serverle
 | Metadata and context | `9-omop54-metadata-context` and `10-omop54-genie-space`; see `docs/METADATA_AND_CONTEXT.md` |
 | CI | `.github/workflows/ci-static-checks.yml`: generated files up to date, conformance check |
 
-## 6. Defects found by running the pipeline end to end
+## 6. Oncology episodes and the Japanese claims example
+
+**Oncology episodes (`11-omop54-oncology-episodes`).** Disease episodes (32528 *Disease First Occurrence*) per person and cancer site, from breast, lung, colon and prostate cancer diagnoses (site concepts 4112853, 443388, 4180790, 4196262). Treatment regimens (32531) come from antineoplastic ingredient eras: ATC L01, plus L02B and L02AE only, because the rest of L02A (progestogens) would count medroxyprogesterone contraception as cancer therapy. Eras starting within 30 days form a cycle; consecutive identical cycles resumed within 90 days form one regimen (as in OHDSI OncoRegimenFinder). Regimens are numbered as lines of therapy and parented to the disease episode. `EPISODE_EVENT` links diagnoses (1147127) and drug exposures (1147094). Type 32880 *Standard algorithm*. In the 10% sample: 440 disease episodes for 427 persons; first-line lung cancer regimens are cisplatin + paclitaxel (80 patients) and cisplatin + etoposide (14). Concept ids come from OHDSI Oncology WG code and the ETL-LambdaBuilder documentation; they are not in the sample vocabulary.
+
+**Japanese claims example (`12`, `13`, `14`, job `omop_japan_claims_example`).** A synthetic Japanese claims feed with CP932 encoding, Japanese headers, kanji and kana names, local ICD-10 formats (`E119`, `I50-`, full-width `Ｅ１１９`), Japanese-era dates (`R050412`), suspected (疑い) diagnoses, and Kampo and Japan-only drugs without ATC codes. It is ingested with NFKC normalisation and mapped to its own CDM schema (`omop54_jp`) following the OHDSI JMDC ETL conventions. Vendor drug codes are mapped through `SOURCE_TO_CONCEPT_MAP`. Metadata, coverage, the worklist and Genie are driven by `meta/source_profiles/japan_claims.json`.
+
+## 7. Defects found by running the pipeline end to end
 
 Running the upgraded pipeline on serverless, under ANSI SQL and with the DQX gate, surfaced issues that the classic-compute accelerator had masked:
 
